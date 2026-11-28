@@ -38,7 +38,7 @@ services:
   # Decode Traefik ACME → PEMs for Stalwart (IMAPS/SMTPS bypass Traefik).
   # Idle when TRAEFIK_CERT_RESOLVER is not letsencrypt (private TLS via setup).
   traefik-certs-dumper:
-    image: ldez/traefik-certs-dumper:v2.10.0
+    image: ldez/traefik-certs-dumper:latest
     container_name: traefik-certs-dumper
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/entrypoint.sh"]

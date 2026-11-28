@@ -9,14 +9,14 @@
       <port>993</port>
       <socketType>SSL</socketType>
       <authentication>password-cleartext</authentication>
-      <username>%EMAILADDRESS%</username>
+      <username>%EMAILLOCALPART%</username>
     </incomingServer>
     <outgoingServer type="smtp">
       <hostname>__MAIL_HOST__</hostname>
       <port>465</port>
       <socketType>SSL</socketType>
       <authentication>password-cleartext</authentication>
-      <username>%EMAILADDRESS%</username>
+      <username>%EMAILLOCALPART%</username>
     </outgoingServer>
   </emailProvider>
 </clientConfig>

@@ -112,11 +112,12 @@ def _ensure_ldap_directory(jmap, ldap_pass: str) -> str | None:
                                         # objectClass=user already excludes Authentik
                                         # virtual-groups. ou:dn:=users returns Operations
                                         # error on Authentik's LDAP outpost.
+                                        "bindDn": "cn=ldapservice,ou=users,dc=ldap,dc=goauthentik,dc=io",
                                         "filterLogin": (
-                                            "(&(objectClass=user)(|(mail=?)(cn=?)))"
+                                            "(&(objectClass=user)(|(mail={user})(cn={user})(cn={local})))"
                                         ),
-                                        "filterMailbox": (
-                                            "(&(objectClass=user)(|(mail=?)(cn=?)))"
+                                        "filterRecipient": (
+                                            "(&(objectClass=user)(|(mail={user})(cn={user})(cn={local})))"
                                         ),
                                         "filterMemberOf": (
                                             "(&(objectClass=group)(member=?))"
@@ -144,8 +145,8 @@ def _ensure_ldap_directory(jmap, ldap_pass: str) -> str | None:
         "bindDn": "cn=ldapservice,ou=users,dc=ldap,dc=goauthentik,dc=io",
         "bindSecret": {"@type": "Value", "secret": ldap_pass},
         "bindAuthentication": True,
-        "filterLogin": "(&(objectClass=user)(|(mail=?)(cn=?)))",
-        "filterMailbox": "(&(objectClass=user)(|(mail=?)(cn=?)))",
+        "filterLogin": "(&(objectClass=user)(|(mail={user})(cn={user})(cn={local})))",
+        "filterRecipient": "(&(objectClass=user)(|(mail={user})(cn={user})(cn={local})))",
         "filterMemberOf": "(&(objectClass=group)(member=?))",
         "groupClass": "group",
         "attrSecretChanged": {"pwdChangedTime": True},
