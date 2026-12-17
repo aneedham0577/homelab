@@ -1,7 +1,7 @@
 # headscale/compose.yaml — self-hosted Tailscale control plane + LAN subnet router
 services:
   headscale:
-    image: docker.io/headscale/headscale:0.29.2
+    image: docker.io/headscale/headscale:0.29.8
     container_name: headscale
     restart: unless-stopped
     command: serve
