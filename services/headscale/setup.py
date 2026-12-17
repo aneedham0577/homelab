@@ -43,6 +43,10 @@ def _write_config(env: dict) -> None:
         "HEADSCALE_IPV4_PREFIX",
         env.get("HEADSCALE_IPV4_PREFIX") or "100.64.0.0/24",
     )
+    os.environ.setdefault(
+        "HEADSCALE_ROUTER_IP",
+        env.get("HEADSCALE_ROUTER_IP") or env.get("HOMELAB_VPN_IP_ADDRESS") or "100.64.0.1",
+    )
 
     for key in (
         "HEADSCALE_SERVICE_NAME",
@@ -55,6 +59,7 @@ def _write_config(env: dict) -> None:
         "DOCKER_SUBNET",
         "LAN_SUBNET",
         "HEADSCALE_IPV4_PREFIX",
+        "HEADSCALE_ROUTER_IP",
         "HOMELAB_VPN_IP_ADDRESS",
     ):
         if env.get(key):

@@ -62,10 +62,10 @@ dns:
   override_local_dns: true
   nameservers:
     global:
-      - ${HOMELAB_IP_ADDRESS}
+      - ${HEADSCALE_ROUTER_IP}
     split:
       ${HOMELAB_HOSTNAME}:
-        - ${HOMELAB_IP_ADDRESS}
+        - ${HEADSCALE_ROUTER_IP}
       ${DNS_DOMAIN}:
         - ${HOMELAB_IP_ADDRESS}
   search_domains:

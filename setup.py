@@ -363,6 +363,7 @@ def ensure_env_file() -> dict:
             "DOCKER_SUBNET": docker_subnet,
             "TRAEFIK_IP_ADDRESS": _traefik_ip_for_subnet(docker_subnet),
             "HEADSCALE_IPV4_PREFIX": headscale_prefix,
+            "HEADSCALE_ROUTER_IP": _vpn_ip_for_prefix(headscale_prefix),
             "HOMELAB_VPN_IP_ADDRESS": _vpn_ip_for_prefix(headscale_prefix),
             "HOST_API_URL": detect_host_api_url(),
         }
@@ -398,6 +399,8 @@ def ensure_bootstrap_and_locale(env: dict) -> dict:
         updates["TRAEFIK_IP_ADDRESS"] = _traefik_ip_for_subnet(docker_subnet)
     if not env.get("HOMELAB_VPN_IP_ADDRESS"):
         updates["HOMELAB_VPN_IP_ADDRESS"] = _vpn_ip_for_prefix(headscale_prefix)
+    if not env.get("HEADSCALE_ROUTER_IP"):
+        updates["HEADSCALE_ROUTER_IP"] = _vpn_ip_for_prefix(headscale_prefix)
     if not env.get("HOST_API_URL"):
         updates["HOST_API_URL"] = detect_host_api_url()
     if not env.get("HOMELAB_LANGUAGE") or not env.get("HOMELAB_LOCALE"):
