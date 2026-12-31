@@ -24,18 +24,35 @@ def _headers() -> dict[str, str]:
 
 
 @mcp.tool()
-async def dockhand_list_containers() -> list | dict:
-    """List containers from Dockhand (read-only)."""
+async def dockhand_list_environments() -> list | dict:
+    """List Dockhand environments (read-only)."""
     async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(f"{settings.dockhand_url.rstrip('/')}/api/containers", headers=_headers())
+        resp = await client.get(f"{settings.dockhand_url.rstrip('/')}/api/environments", headers=_headers())
         resp.raise_for_status()
         return resp.json()
 
 
 @mcp.tool()
-async def dockhand_list_stacks() -> list | dict:
-    """List compose stacks from Dockhand (read-only)."""
+async def dockhand_list_containers(env: int = 1) -> list | dict:
+    """List containers from Dockhand for the given environment ID (read-only)."""
     async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(f"{settings.dockhand_url.rstrip('/')}/api/stacks", headers=_headers())
+        resp = await client.get(
+            f"{settings.dockhand_url.rstrip('/')}/api/containers",
+            params={"env": env},
+            headers=_headers(),
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+@mcp.tool()
+async def dockhand_list_stacks(env: int = 1) -> list | dict:
+    """List compose stacks from Dockhand for the given environment ID (read-only)."""
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{settings.dockhand_url.rstrip('/')}/api/stacks",
+            params={"env": env},
+            headers=_headers(),
+        )
         resp.raise_for_status()
         return resp.json()

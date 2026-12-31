@@ -12,7 +12,6 @@ services:
       PORT: "8080"
       AUTHENTIK_SERVICE_NAME: ${AUTHENTIK_SERVICE_NAME:-auth}
       HOMELAB_HOSTNAME: ${HOMELAB_HOSTNAME}
-      SSL_CERT_FILE: /etc/ssl/certs/homelab-ca.crt
       PLAID_CLIENT_ID: ${PLAID_CLIENT_ID:-}
     extra_hosts:
       - "${AUTHENTIK_SERVICE_NAME:-auth}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"

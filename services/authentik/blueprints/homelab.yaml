@@ -642,6 +642,7 @@ entries:
         - !KeyOf scope-email
         - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
         - !KeyOf scope-groups
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, goauthentik.io/api]]
 
   - model: authentik_core.application
     identifiers:
