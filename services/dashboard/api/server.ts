@@ -39,8 +39,8 @@ const swaggerOptions = {
         },
         servers: [
             {
-                url: '',
-                description: 'Relative API Base URL'
+                url: config.dashBoardWebHostname ? `https://${config.dashBoardWebHostname}` : '',
+                description: 'Dashboard API Base URL'
             }
         ]
     },

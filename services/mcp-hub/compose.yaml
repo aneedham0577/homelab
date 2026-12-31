@@ -10,6 +10,8 @@ services:
     environment:
       TZ: ${TZ}
       PORT: "8080"
+    secrets:
+      - headscale_api_key
     networks:
       - homelab-net
     healthcheck:
@@ -23,3 +25,7 @@ networks:
   homelab-net:
     external: true
     name: homelab-net
+
+secrets:
+  headscale_api_key:
+    file: ${PROJECT_ROOT}/volumes/secrets/headscale_api_key

@@ -19,15 +19,18 @@ mcpSettings:
   allowedDomains:
     - "http://mcp-hub:8080"
     - "https://api.githubcopilot.com"
+    - "https://auth.home.aneedham.com"
+    - "auth.home.aneedham.com"
+  allowedAddresses:
+    - "auth.home.aneedham.com:443"
+    - "dashboard.home.aneedham.com:443"
+
+actions:
+  allowedAddresses:
+    - "dashboard.home.aneedham.com:443"
+    - "auth.home.aneedham.com:443"
 
 mcpServers:
-  host:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/host/
-    iconPath: /images/homelab/homelab_logo.png
-    timeout: 60000
-    serverInstructions: "Read-only host CPU, memory, and disk usage."
-
   gatus:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/gatus/
@@ -82,3 +85,24 @@ mcpServers:
     iconPath: /images/homelab/authentik_logo.png
     timeout: 60000
     serverInstructions: "Read-only Authentik applications."
+
+  sandbox:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/sandbox/
+    iconPath: /images/homelab/homelab_logo.png
+    timeout: 60000
+    serverInstructions: "Run short isolated Python snippets locally with a 1-30s timeout and clean environment."
+
+  dashboard:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/dashboard/
+    iconPath: /images/homelab/homelab_logo.png
+    timeout: 60000
+    requiresOAuth: true
+    oauth:
+      client_id: "librechat"
+      client_secret: "${OPENID_CLIENT_SECRET}"
+      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
+      token_url: "https://auth.home.aneedham.com/application/o/token/"
+      scope: "openid profile email"
+    serverInstructions: "Dashboard API tools auto-generated from /api/docs.json (RBAC enforced via Authentik Bearer token)."

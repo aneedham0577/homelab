@@ -1,51 +1,37 @@
 """Unified FastMCP Hub mounting one Streamable HTTP endpoint per service:
-- /mcp/host/
 - /mcp/gatus/
 - /mcp/pihole/
 - /mcp/gotify/
 - /mcp/immich/
 - /mcp/headscale/
 - /mcp/authentik/
+- /mcp/sandbox/
 """
 
 from __future__ import annotations
 
 from contextlib import AsyncExitStack, asynccontextmanager
+import subprocess
+import sys
+import tempfile
 
 import httpx
 import psutil
 from fastmcp import FastMCP
+from fastmcp.server.dependencies import get_http_headers
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
 from mcp_hub.config import settings
 
-host_mcp = FastMCP("host")
 gatus_mcp = FastMCP("gatus")
 pihole_mcp = FastMCP("pihole")
 gotify_mcp = FastMCP("gotify")
 immich_mcp = FastMCP("immich")
 headscale_mcp = FastMCP("headscale")
 authentik_mcp = FastMCP("authentik")
-
-
-# --- Host ---
-
-
-@host_mcp.tool()
-def host_stats() -> dict:
-    """Return basic CPU, memory, and disk usage for the mcp-hub host."""
-    mem = psutil.virtual_memory()
-    disk = psutil.disk_usage("/")
-    return {
-        "cpu_percent": psutil.cpu_percent(interval=0.2),
-        "memory_percent": mem.percent,
-        "memory_used_gb": round(mem.used / (1024**3), 2),
-        "memory_total_gb": round(mem.total / (1024**3), 2),
-        "disk_percent": disk.percent,
-        "disk_free_gb": round(disk.free / (1024**3), 2),
-    }
+sandbox_mcp = FastMCP("sandbox")
 
 
 # --- Gatus ---
@@ -134,12 +120,18 @@ async def immich_server_stats() -> dict:
 @headscale_mcp.tool()
 async def headscale_list_nodes() -> dict:
     """List Headscale tailnet nodes and status (read-only)."""
-    if not settings.headscale_api_key:
+    from pathlib import Path
+
+    api_key = settings.headscale_api_key
+    secret_path = Path("/run/secrets/headscale_api_key")
+    if not api_key and secret_path.exists():
+        api_key = secret_path.read_text().strip()
+    if not api_key:
         return {"error": "HEADSCALE_API_KEY is not configured."}
     async with httpx.AsyncClient(timeout=10.0) as client:
         resp = await client.get(
             f"{settings.headscale_url.rstrip('/')}/api/v1/node",
-            headers={"Authorization": f"Bearer {settings.headscale_api_key}"},
+            headers={"Authorization": f"Bearer {api_key}"},
         )
         resp.raise_for_status()
         return resp.json()
@@ -163,19 +155,101 @@ async def authentik_list_applications(page_size: int = 25) -> dict:
         return resp.json()
 
 
+# --- Sandbox ---
+
+
+@sandbox_mcp.tool()
+def run_python(code: str, timeout_seconds: int = 10) -> dict:
+    """Execute short Python code in an isolated subprocess with a timeout and truncated output."""
+    timeout = min(max(timeout_seconds, 1), 30)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-I", "-c", code],
+                cwd=tmpdir,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                env={"PATH": "/usr/local/bin:/usr/bin:/bin", "PYTHONDONTWRITEBYTECODE": "1"},
+            )
+            return {
+                "returncode": proc.returncode,
+                "stdout": proc.stdout[:4000],
+                "stderr": proc.stderr[:4000],
+            }
+        except subprocess.TimeoutExpired:
+            return {"error": f"Execution timed out after {timeout}s."}
+
+
 async def health(_request):
     return JSONResponse({"status": "ok"})
 
 
 SERVICES = {
-    "host": host_mcp.http_app(path="/"),
     "gatus": gatus_mcp.http_app(path="/"),
     "pihole": pihole_mcp.http_app(path="/"),
     "gotify": gotify_mcp.http_app(path="/"),
     "immich": immich_mcp.http_app(path="/"),
     "headscale": headscale_mcp.http_app(path="/"),
     "authentik": authentik_mcp.http_app(path="/"),
+    "sandbox": sandbox_mcp.http_app(path="/"),
 }
+
+
+def _build_dashboard_app():
+    """Auto-generate an MCP server from Dashboard API's OpenAPI spec."""
+    from contextvars import ContextVar
+
+    current_auth: ContextVar[str] = ContextVar("dashboard_auth", default="")
+    spec_url = "http://dashboard:5000/api/docs.json"
+    try:
+        spec = httpx.get(spec_url, timeout=10.0).json()
+    except Exception as exc:
+        print(f"[mcp-hub] Could not load Dashboard OpenAPI spec from {spec_url}: {exc}")
+        return None
+
+    class _AuthPassthroughClient(httpx.AsyncClient):
+        async def send(self, request, *args, **kwargs):
+            auth = current_auth.get()
+            if auth:
+                request.headers["Authorization"] = auth
+            return await super().send(request, *args, **kwargs)
+
+    client = _AuthPassthroughClient(base_url="http://dashboard:5000", timeout=15.0)
+    dash_mcp = FastMCP.from_openapi(openapi_spec=spec, client=client, name="dashboard")
+    inner_app = dash_mcp.http_app(path="/")
+
+    class _RequireBearerMiddleware:
+        def __init__(self, app):
+            self.app = app
+            self.lifespan = app.lifespan
+
+        async def __call__(self, scope, receive, send):
+            if scope["type"] == "http":
+                headers = dict(scope.get("headers") or [])
+                auth = headers.get(b"authorization", b"").decode()
+                if not auth.lower().startswith("bearer "):
+                    resp = JSONResponse(
+                        {"error": "Authentication required"},
+                        status_code=401,
+                        headers={"WWW-Authenticate": "Bearer"},
+                    )
+                    await resp(scope, receive, send)
+                    return
+                tok = current_auth.set(auth)
+                try:
+                    await self.app(scope, receive, send)
+                finally:
+                    current_auth.reset(tok)
+                return
+            await self.app(scope, receive, send)
+
+    return _RequireBearerMiddleware(inner_app)
+
+
+dashboard_app = _build_dashboard_app()
+if dashboard_app is not None:
+    SERVICES["dashboard"] = dashboard_app
 
 
 @asynccontextmanager

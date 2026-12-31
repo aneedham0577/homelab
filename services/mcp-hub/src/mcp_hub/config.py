@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     gotify_app_token: str = ""
     gotify_client_token: str = ""
 
+    host_api_url: str = "http://host.docker.internal:5001"
+    host_api_token_file: str = "/run/secrets/host_api_token"
+
     gatus_url: str = "http://gatus:8080"
 
     pihole_url: str = "http://pihole:80"

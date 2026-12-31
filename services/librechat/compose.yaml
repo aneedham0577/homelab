@@ -45,6 +45,7 @@ services:
       - github_oauth_client_secret
     extra_hosts:
       - "${AUTHENTIK_SERVICE_NAME}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
+      - "${DASHBOARD_SERVICE_NAME:-dashboard}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
     volumes:
       - ${PROJECT_ROOT}/services/librechat/librechat.yaml:/app/librechat.yaml:ro
       - ${PROJECT_ROOT}/services/librechat/volumes/images:/app/client/public/images
