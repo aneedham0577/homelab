@@ -9,7 +9,13 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - >-
-        export OPENID_CLIENT_SECRET="$$(cat /run/secrets/librechat_oidc_secret)" &&
+        SECRET="$$(cat /run/secrets/librechat_oidc_secret)";
+        export OPENID_CLIENT_SECRET="$$SECRET";
+        export JWT_SECRET="$$(printf '%s:jwt' "$$SECRET" | sha256sum | cut -d' ' -f1)";
+        export JWT_REFRESH_SECRET="$$(printf '%s:jwt_refresh' "$$SECRET" | sha256sum | cut -d' ' -f1)";
+        export CREDS_KEY="$$(printf '%s:creds_key' "$$SECRET" | sha256sum | cut -c1-64)";
+        export CREDS_IV="$$(printf '%s:creds_iv' "$$SECRET" | sha256sum | cut -c1-32)";
+        export OPENID_SESSION_SECRET="$$(printf '%s:session' "$$SECRET" | sha256sum | cut -d' ' -f1)";
         exec npm run backend
     environment:
       HOST: 0.0.0.0
