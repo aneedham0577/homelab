@@ -41,3 +41,19 @@ Enable all 8 servers from `mcp-hub`:
 - `immich`
 - `headscale`
 - `authentik`
+
+## GitHub App (Official GitHub MCP)
+
+LibreChat connects directly to GitHub's official remote MCP server (`https://api.githubcopilot.com/mcp/`) using per-user OAuth.
+
+1. Create a GitHub App (*GitHub → Settings → Developer settings → GitHub Apps → New GitHub App*):
+   - **Homepage URL:** `https://ai.<domain>`
+   - **Redirect URI / Callback URL:** `https://ai.<domain>/api/mcp/github/oauth/callback`
+   - **Expire user authorization tokens:** Checked
+   - **Request user authorization (OAuth) during installation:** Checked
+   - **Webhook → Active:** Unchecked
+   - **Repository permissions (Read-only):** `Metadata`, `Contents`, `Issues`, `Pull requests`, `Actions`
+2. Run `./setup.py --service librechat` to store:
+   - **Client ID** → `GITHUB_OAUTH_CLIENT_ID` in root `.env`
+   - **Client Secret** → `volumes/secrets/github_oauth_client_secret` (`0600`)
+3. Recreate `librechat`, then click **`github` → Authenticate / Connect** inside LibreChat.

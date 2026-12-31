@@ -3,7 +3,6 @@
 - /mcp/gatus/
 - /mcp/pihole/
 - /mcp/gotify/
-- /mcp/github/
 - /mcp/immich/
 - /mcp/headscale/
 - /mcp/authentik/
@@ -16,7 +15,6 @@ from contextlib import AsyncExitStack, asynccontextmanager
 import httpx
 import psutil
 from fastmcp import FastMCP
-from fastmcp.server.dependencies import get_http_headers
 from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
@@ -27,7 +25,6 @@ host_mcp = FastMCP("host")
 gatus_mcp = FastMCP("gatus")
 pihole_mcp = FastMCP("pihole")
 gotify_mcp = FastMCP("gotify")
-github_mcp = FastMCP("github")
 immich_mcp = FastMCP("immich")
 headscale_mcp = FastMCP("headscale")
 authentik_mcp = FastMCP("authentik")
@@ -114,76 +111,6 @@ async def gotify_recent_messages(limit: int = 10) -> dict:
         return resp.json()
 
 
-# --- GitHub ---
-
-
-def _get_github_token() -> str:
-    try:
-        headers = get_http_headers()
-        auth = headers.get("authorization", "")
-        if auth.lower().startswith("bearer "):
-            return auth[7:].strip()
-    except Exception:
-        pass
-    return settings.github_token
-
-
-def _github_headers(token: str) -> dict[str, str]:
-    return {
-        "Accept": "application/vnd.github+json",
-        "Authorization": f"Bearer {token}",
-    }
-
-
-@github_mcp.tool()
-async def github_list_repos(per_page: int = 20) -> list | dict:
-    """List repositories accessible to the configured GitHub token (read-only)."""
-    token = _get_github_token()
-    if not token:
-        return {"error": "GitHub is not connected. Authenticate the github MCP server or set GITHUB_TOKEN."}
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(
-            "https://api.github.com/user/repos",
-            params={"sort": "updated", "per_page": min(max(per_page, 1), 50)},
-            headers=_github_headers(token),
-        )
-        resp.raise_for_status()
-        return [
-            {
-                "full_name": r["full_name"],
-                "private": r["private"],
-                "updated_at": r["updated_at"],
-                "html_url": r["html_url"],
-            }
-            for r in resp.json()
-        ]
-
-
-@github_mcp.tool()
-async def github_list_issues(repo: str, state: str = "open", per_page: int = 20) -> list | dict:
-    """List issues for a GitHub repo (e.g. 'owner/repo') (read-only)."""
-    token = _get_github_token()
-    if not token:
-        return {"error": "GitHub is not connected. Authenticate the github MCP server or set GITHUB_TOKEN."}
-    target = repo if "/" in repo else f"{settings.github_default_owner}/{repo}"
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(
-            f"https://api.github.com/repos/{target}/issues",
-            params={"state": state, "per_page": min(max(per_page, 1), 50)},
-            headers=_github_headers(token),
-        )
-        resp.raise_for_status()
-        return [
-            {
-                "number": i["number"],
-                "title": i["title"],
-                "state": i["state"],
-                "html_url": i["html_url"],
-            }
-            for i in resp.json()
-        ]
-
-
 # --- Immich ---
 
 
@@ -245,7 +172,6 @@ SERVICES = {
     "gatus": gatus_mcp.http_app(path="/"),
     "pihole": pihole_mcp.http_app(path="/"),
     "gotify": gotify_mcp.http_app(path="/"),
-    "github": github_mcp.http_app(path="/"),
     "immich": immich_mcp.http_app(path="/"),
     "headscale": headscale_mcp.http_app(path="/"),
     "authentik": authentik_mcp.http_app(path="/"),

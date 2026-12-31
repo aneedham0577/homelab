@@ -18,6 +18,7 @@ endpoints:
 mcpSettings:
   allowedDomains:
     - "http://mcp-hub:8080"
+    - "https://api.githubcopilot.com"
 
 mcpServers:
   host:
@@ -50,7 +51,7 @@ mcpServers:
 
   github:
     type: streamable-http
-    url: http://mcp-hub:8080/mcp/github/
+    url: https://api.githubcopilot.com/mcp/
     iconPath: /images/homelab/github_logo.png
     timeout: 60000
     oauth:
@@ -59,7 +60,7 @@ mcpServers:
       authorization_url: "https://github.com/login/oauth/authorize"
       token_url: "https://github.com/login/oauth/access_token"
       scope: "read:user repo"
-    serverInstructions: "Read-only GitHub repositories and issues."
+    serverInstructions: "Official GitHub MCP server (read-only recommended via GitHub App permissions)."
 
   immich:
     type: streamable-http
