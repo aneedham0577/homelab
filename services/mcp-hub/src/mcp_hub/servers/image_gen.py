@@ -15,7 +15,7 @@ def _api_key() -> str:
 @mcp.tool()
 async def generate_image(
     prompt: str,
-    model: str = "google/gemini-2.5-flash-image-preview",
+    model: str = "google/gemini-2.5-flash-image",
 ) -> dict:
     """Generate an image via OpenRouter using the caller's personal OpenRouter API key."""
     key = _api_key()
