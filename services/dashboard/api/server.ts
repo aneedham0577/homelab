@@ -128,6 +128,7 @@ app.use('/api', wordGamesRoutes);
 app.use('/api', plaidRoutes);
 app.use('/logos', express.static('/app/logos'));
 app.use('/puzzle-resources', express.static('/app/puzzle-plus-plus/resources'));
+app.get('/favicon.ico', (_req: Request, res: Response) => res.redirect(301, '/logos/homelab.svg'));
 
 // Serve static React build for non-API routes, or proxy to Vite dev server in development.
 // Resolve from cwd (/app/api) so this works under both tsx and compiled dist/.
