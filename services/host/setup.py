@@ -95,6 +95,16 @@ class HostService(Service):
         elif not shutil.which("docker"):
             warn("docker.service enabled but `docker` not found on PATH")
 
+        from pathlib import Path
+
+        sshd_dropin = Path("services/host/systemd/system/sshd.service.d/priority.conf")
+        if sshd_dropin.exists():
+            run_cmd(
+                f"sudo install -D -m 644 {sshd_dropin} /etc/systemd/system/sshd.service.d/priority.conf",
+                check=False,
+            )
+            run_cmd("sudo systemctl daemon-reload", check=False)
+
         for unit in (
             "homelab-host-api.service",
             "homelab-backup.timer",

@@ -16,7 +16,7 @@ from setup.ui import ok, warn
 from setup.utils import gen_secret, run_cmd
 
 _ICON_SRC = Path("./services/dashboard/frontend/public/homelab-icon.svg")
-_ICONS_SRC = Path("./services/dashboard/frontend/src/assets")
+_ICONS_SRC = Path("./assets/logos")
 _MEDIA_PUBLIC = Path("./services/authentik/volumes/media/public")
 _AUTHENTIK_UID = 1000
 _AUTHENTIK_GID = 1000

@@ -6,7 +6,7 @@ Requires=homelab-backup.service
 
 [Timer]
 OnCalendar=*-*-* 03:00:00
-Persistent=true
+Persistent=false
 
 [Install]
 WantedBy=timers.target

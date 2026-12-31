@@ -10,3 +10,6 @@ Type=oneshot
 WorkingDirectory=${PROJECT_ROOT}
 ExecStart=${PYTHON} ${PROJECT_ROOT}/setup.py backup --auto
 User=root
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=150%

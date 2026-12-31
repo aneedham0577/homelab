@@ -647,7 +647,7 @@ def _configure_theming(env: dict) -> None:
     # Solid dark login background (no default scenic photo).
     _occ("theming:config", "background", "backgroundColor", check=False)
 
-    logo_host = Path("./services/gotify/homelab-icon.png")
+    logo_host = Path("./assets/logos/homelab.png")
     logo_svg = Path("./services/dashboard/frontend/public/homelab-icon.svg")
     logo = logo_host if logo_host.is_file() else logo_svg
     if logo.is_file():
