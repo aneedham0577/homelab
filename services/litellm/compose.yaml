@@ -2,6 +2,7 @@ services:
   litellm:
     image: ghcr.io/berriai/litellm:main-stable
     container_name: litellm
+    user: "0:0"
     restart: unless-stopped
     entrypoint: ["/bin/sh", "-c"]
     command:

@@ -14,7 +14,6 @@ import Navigation from './components/Navigation';
 import Home from './components/Home';
 import System from './components/System';
 import Devices from './components/Devices';
-import Chat from './components/Chat';
 import WordGames from './components/WordGames';
 import PackageManager from './components/PackageManager';
 import Settings from './components/Settings';
@@ -74,7 +73,6 @@ function AppContent() {
     if (path === '/home') return 'home';
     if (path === '/system') return 'system';
     if (path === '/devices') return 'devices';
-    if (path === '/chat') return 'chat';
     if (path === '/wordgames' || path.startsWith('/wordgames/')) return 'wordgames';
     if (path === '/packages') return 'packages';
     if (path === '/files') return 'files';
@@ -90,7 +88,6 @@ function AppContent() {
     '/home',
     '/system',
     '/devices',
-    '/chat',
     '/wordgames',
     '/packages',
     '/files',
@@ -185,7 +182,6 @@ function AppContent() {
                 <Route path="/home" element={<Home />} />
                 <Route path="/system" element={<ProtectedRoute role="dashboard-system-user"><System /></ProtectedRoute>} />
                 <Route path="/devices" element={<ProtectedRoute role="dashboard-devices-user"><Devices /></ProtectedRoute>} />
-                <Route path="/chat" element={<ProtectedRoute role="dashboard-chat-user"><Chat /></ProtectedRoute>} />
                 <Route path="/wordgames" element={<ProtectedRoute role="dashboard-wordgames-user"><WordGames /></ProtectedRoute>} />
                 <Route path="/wordgames/:gameName" element={<ProtectedRoute role="dashboard-wordgames-user"><WordGames /></ProtectedRoute>} />
                 <Route path="/packages" element={<ProtectedRoute role="dashboard-packages-user"><PackageManager /></ProtectedRoute>} />

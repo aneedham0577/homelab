@@ -118,17 +118,6 @@ endpoints:
       - type: custom
         description: "Homelab Host API is unreachable"
 
-  - name: "Ollama"
-    group: "Applications"
-    url: "http://ollama:11434/"
-    interval: 30s
-    conditions:
-      - "[STATUS] == 200"
-      - "[BODY] == Ollama is running"
-    alerts:
-      - type: custom
-        description: "Ollama service is unresponsive"
-
   # ─── IDENTITY ───
   - name: "Authentik"
     group: "Identity"
