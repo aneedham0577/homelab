@@ -33,6 +33,7 @@ router.get('/wordgames/status', requireAuth('dashboard-wordgames-user'), (req: R
  * /api/wordgames/letterboxed:
  *   post:
  *     summary: Solve NYT Letter Boxed puzzle
+ *     description: Finds 1- and 2-word solutions that use all letters across the 4 sides of the box.
  *     tags: [WordGames]
  *     security:
  *       - cookieAuth: []
@@ -47,8 +48,10 @@ router.get('/wordgames/status', requireAuth('dashboard-wordgames-user'), (req: R
  *             properties:
  *               sides:
  *                 type: array
+ *                 description: Array of 4 strings, each containing the 3 letters on one side of the box.
  *                 items:
  *                   type: string
+ *                 example: ["abc", "def", "ghi", "jkl"]
  *     responses:
  *       200:
  *         description: Solutions payload
@@ -61,6 +64,7 @@ router.post('/wordgames/letterboxed', requireAuth('dashboard-wordgames-user'), (
  * /api/wordgames/spellingbee:
  *   post:
  *     summary: Solve NYT Spelling Bee puzzle
+ *     description: Returns all valid words containing `centerLetter` using only `centerLetter` and `outerLetters`.
  *     tags: [WordGames]
  *     security:
  *       - cookieAuth: []
@@ -76,10 +80,14 @@ router.post('/wordgames/letterboxed', requireAuth('dashboard-wordgames-user'), (
  *             properties:
  *               centerLetter:
  *                 type: string
+ *                 description: Single required center letter (lowercase).
+ *                 example: "a"
  *               outerLetters:
  *                 type: array
+ *                 description: Array of the 6 outer letters (lowercase).
  *                 items:
  *                   type: string
+ *                 example: ["b", "c", "d", "e", "f", "g"]
  *     responses:
  *       200:
  *         description: Solutions payload
@@ -92,6 +100,10 @@ router.post('/wordgames/spellingbee', requireAuth('dashboard-wordgames-user'), (
  * /api/wordgames/wordle:
  *   post:
  *     summary: Solve Wordle puzzle
+ *     description: >
+ *       Returns possible target words and top recommended next guesses ranked by entropy.
+ *       `guesses` and `results` MUST be arrays of the exact same length.
+ *       Pass empty arrays (`[]`, `[]`) to get the best opening guesses.
  *     tags: [WordGames]
  *     security:
  *       - cookieAuth: []
@@ -101,11 +113,25 @@ router.post('/wordgames/spellingbee', requireAuth('dashboard-wordgames-user'), (
  *         application/json:
  *           schema:
  *             type: object
+ *             required: [guesses, results]
  *             properties:
  *               guesses:
  *                 type: array
+ *                 description: Previously guessed 5-letter words (lowercase).
  *                 items:
  *                   type: string
+ *                 example: ["crane"]
+ *               results:
+ *                 type: array
+ *                 description: >
+ *                   Feedback matrix matching `guesses` (array of number arrays, same length as `guesses`).
+ *                   Each inner array has one integer per letter: 0=gray (absent), 1=yellow (wrong spot), 2=green (correct spot).
+ *                 items:
+ *                   type: array
+ *                   items:
+ *                     type: integer
+ *                     enum: [0, 1, 2]
+ *                 example: [[0, 0, 0, 0, 2]]
  *     responses:
  *       200:
  *         description: Solutions payload
