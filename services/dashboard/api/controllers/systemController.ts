@@ -326,6 +326,25 @@ class SystemController {
                 }
             }
 
+            const envPath = '/app/homelab.env';
+            if (fs.existsSync(envPath)) {
+                try {
+                    const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+                    for (const raw of lines) {
+                        const line = raw.trim();
+                        if (!line || line.startsWith('#') || !line.includes('=')) continue;
+                        const idx = line.indexOf('=');
+                        const name = line.slice(0, idx).trim();
+                        const value = line.slice(idx + 1).trim().replace(/^['"]|['"]$/g, '');
+                        if (name && !byName.has(name)) {
+                            byName.set(name, { name, value });
+                        }
+                    }
+                } catch (readError: unknown) {
+                    console.warn(`Could not read .env file: ${getErrorMessage(readError)}`);
+                }
+            }
+
             const secretsList = Array.from(byName.values()).sort((a, b) =>
                 a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
             );

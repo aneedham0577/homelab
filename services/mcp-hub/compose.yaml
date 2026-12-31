@@ -10,8 +10,10 @@ services:
     environment:
       TZ: ${TZ}
       PORT: "8080"
+      PLAID_CLIENT_ID: ${PLAID_CLIENT_ID:-}
     secrets:
       - headscale_api_key
+      - plaid_secret
     networks:
       - homelab-net
     healthcheck:
@@ -29,3 +31,5 @@ networks:
 secrets:
   headscale_api_key:
     file: ${PROJECT_ROOT}/volumes/secrets/headscale_api_key
+  plaid_secret:
+    file: ${PROJECT_ROOT}/volumes/secrets/plaid_secret

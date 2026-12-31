@@ -14,6 +14,7 @@ import userRoutes from './routes/userRoutes';
 import deviceRoutes from './routes/deviceRoutes';
 import systemRoutes from './routes/systemRoutes';
 import wordGamesRoutes from './routes/wordGamesRoutes';
+import plaidRoutes from './routes/plaidRoutes';
 import { errorHandler, notFound } from './middleware/errorMiddleware';
 
 // Import services for initialization
@@ -124,6 +125,7 @@ app.use('/api/users', userRoutes);
 app.use('/api', deviceRoutes);
 app.use('/api', systemRoutes);
 app.use('/api', wordGamesRoutes);
+app.use('/api', plaidRoutes);
 
 // Serve static React build for non-API routes, or proxy to Vite dev server in development.
 // Resolve from cwd (/app/api) so this works under both tsx and compiled dist/.

@@ -14,6 +14,11 @@ Unified Python (`FastMCP`) service exposing one Streamable HTTP MCP endpoint per
 | `/mcp/authentik/` | `authentik_list_applications` | Read-only | `AUTHENTIK_URL`, `AUTHENTIK_API_TOKEN` |
 | `/mcp/sandbox/` | `run_python` | Isolated subprocess | None |
 | `/mcp/dashboard/` | Auto-generated from `http://dashboard:5000/api/docs.json` (`x-mcp-exclude: true` omitted) | RBAC via Bearer token | Authentik OAuth Bearer passthrough |
+| `/mcp/dockhand/` | `dockhand_list_containers`, `dockhand_list_stacks` | Read-only | `DOCKHAND_URL`, `DOCKHAND_API_TOKEN` |
+| `/mcp/canvas/` | `canvas_list_courses`, `canvas_list_assignments`, `canvas_list_files`, `canvas_extract_pdf_text` | Read-only | `CANVAS_BASE_URL`, `CANVAS_ACCESS_TOKEN` |
+| `/mcp/nextcloud/` | `nextcloud_list_files`, `nextcloud_search_files`, `nextcloud_read_file` | Read-only | `NEXTCLOUD_URL`, `NEXTCLOUD_USERNAME`, `NEXTCLOUD_APP_PASSWORD` |
+| `/mcp/finance/` | `finance_get_balances`, `finance_get_vanguard_holdings` | Read-only | `PLAID_CLIENT_ID`, `volumes/secrets/plaid_*` |
+| `/mcp/gmail/` | `gmail_search_messages` | Read-only | Google OAuth Bearer passthrough |
 
 Health check: `GET /health` → `{"status": "ok"}`.
 

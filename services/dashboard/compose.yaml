@@ -12,6 +12,7 @@ services:
       - ${PROJECT_ROOT}/puzzle-plus-plus/resources:/app/puzzle-plus-plus/resources:ro
       - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro
       - ${PROJECT_ROOT}/volumes/secrets:/app/secrets:ro
+      - ${PROJECT_ROOT}/.env:/app/homelab.env:ro
     networks:
       - homelab-net
     extra_hosts:
@@ -37,6 +38,7 @@ services:
       - IMMICH_SERVICE_NAME=${IMMICH_SERVICE_NAME:-photos}
       - MAIL_SERVICE_NAME=${MAIL_SERVICE_NAME:-mail}
       - HOST_API_URL=${HOST_API_URL:-http://host.docker.internal:5001}
+      - PLAID_CLIENT_ID=${PLAID_CLIENT_ID:-}
       # Dashboard is SSO-only; Authentik is the identity source (incl. Samba via hook).
       - DISABLE_LOCAL_AUTH=${DISABLE_LOCAL_AUTH:-true}
     labels:

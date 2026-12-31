@@ -15,6 +15,7 @@ import Home from './components/Home';
 import System from './components/System';
 import Devices from './components/Devices';
 import WordGames from './components/WordGames';
+import PlaidPage from './components/Plaid';
 import PackageManager from './components/PackageManager';
 import Settings from './components/Settings';
 import Profile from './components/Profile';
@@ -76,6 +77,7 @@ function AppContent() {
     if (path === '/wordgames' || path.startsWith('/wordgames/')) return 'wordgames';
     if (path === '/packages') return 'packages';
     if (path === '/files') return 'files';
+    if (path === '/plaid') return 'plaid';
     if (path === '/users') return 'users';
     if (path === '/secrets') return 'secrets';
     if (path === '/settings') return 'settings';
@@ -91,6 +93,7 @@ function AppContent() {
     '/wordgames',
     '/packages',
     '/files',
+    '/plaid',
     '/users',
     '/secrets',
     '/settings',
@@ -184,6 +187,7 @@ function AppContent() {
                 <Route path="/devices" element={<ProtectedRoute role="dashboard-devices-user"><Devices /></ProtectedRoute>} />
                 <Route path="/wordgames" element={<ProtectedRoute role="dashboard-wordgames-user"><WordGames /></ProtectedRoute>} />
                 <Route path="/wordgames/:gameName" element={<ProtectedRoute role="dashboard-wordgames-user"><WordGames /></ProtectedRoute>} />
+                <Route path="/plaid" element={<PlaidPage />} />
                 <Route path="/packages" element={<ProtectedRoute role="dashboard-packages-user"><PackageManager /></ProtectedRoute>} />
                 <Route path="/files" element={<Files />} />
                 <Route path="/users" element={<ProtectedRoute role="dashboard-users-user"><Users /></ProtectedRoute>} />

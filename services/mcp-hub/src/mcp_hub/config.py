@@ -25,6 +25,19 @@ class Settings(BaseSettings):
     authentik_url: str = "http://authentik-server:9000"
     authentik_api_token: str = ""
 
+    dockhand_url: str = "http://dockhand:3000"
+    dockhand_api_token: str = ""
+
+    nextcloud_url: str = "http://nextcloud:80"
+    nextcloud_username: str = ""
+    nextcloud_app_password: str = ""
+
+    canvas_base_url: str = ""
+    canvas_access_token: str = ""
+
+    plaid_env: str = "production"
+    plaid_client_id: str = ""
+
     github_token: str = ""
     github_default_owner: str = ""
 

@@ -19,6 +19,8 @@ mcpSettings:
   allowedDomains:
     - "http://mcp-hub:8080"
     - "https://api.githubcopilot.com"
+    - "https://gmailmcp.googleapis.com"
+    - "https://workspacemcp.googleapis.com"
     - "https://auth.home.aneedham.com"
     - "auth.home.aneedham.com"
   allowedAddresses:
@@ -106,3 +108,71 @@ mcpServers:
       token_url: "https://auth.home.aneedham.com/application/o/token/"
       scope: "openid profile email"
     serverInstructions: "Dashboard API tools auto-generated from /api/docs.json (RBAC enforced via Authentik Bearer token)."
+
+  dockhand:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/dockhand/
+    iconPath: /images/homelab/dockhand_logo.png
+    timeout: 60000
+    serverInstructions: "Read-only Dockhand container and compose stack status."
+
+  canvas:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/canvas/
+    timeout: 60000
+    customUserVars:
+      CANVAS_BASE_URL:
+        title: "Canvas Base URL"
+        description: "Your school's Canvas URL (e.g. https://school.instructure.com)."
+      CANVAS_SESSION_COOKIE:
+        title: "Canvas Session Cookie"
+        description: "Value of your canvas_session cookie from browser DevTools."
+    headers:
+      X-Canvas-Base-Url: "{{CANVAS_BASE_URL}}"
+      X-Canvas-Session: "{{CANVAS_SESSION_COOKIE}}"
+    serverInstructions: "Read-only Canvas LMS courses, assignments, files, and PDF text extraction for study guides."
+
+  nextcloud:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/nextcloud/
+    iconPath: /images/homelab/nextcloud_logo.png
+    timeout: 60000
+    customUserVars:
+      NEXTCLOUD_USERNAME:
+        title: "Nextcloud Username"
+        description: "Your Nextcloud username."
+      NEXTCLOUD_APP_PASSWORD:
+        title: "Nextcloud App Password"
+        description: "Generate in Nextcloud → Settings → Security → App passwords."
+    headers:
+      X-Nextcloud-Username: "{{NEXTCLOUD_USERNAME}}"
+      X-Nextcloud-App-Password: "{{NEXTCLOUD_APP_PASSWORD}}"
+    serverInstructions: "Read-only Nextcloud WebDAV files (including Obsidian vault Markdown notes)."
+
+  finance:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/finance/
+    timeout: 60000
+    customUserVars:
+      PLAID_WELLS_FARGO_TOKEN:
+        title: "Plaid Wells Fargo Access Token"
+        description: "Your personal Plaid access_token for Wells Fargo."
+      PLAID_VANGUARD_TOKEN:
+        title: "Plaid Vanguard Access Token"
+        description: "Your personal Plaid access_token for Vanguard."
+    headers:
+      X-Plaid-Wells-Fargo-Token: "{{PLAID_WELLS_FARGO_TOKEN}}"
+      X-Plaid-Vanguard-Token: "{{PLAID_VANGUARD_TOKEN}}"
+    serverInstructions: "Read-only Wells Fargo balances and Vanguard investment holdings via Plaid."
+
+  gmail:
+    type: streamable-http
+    url: https://gmailmcp.googleapis.com/mcp/v1
+    timeout: 60000
+    oauth:
+      client_id: "${GOOGLE_OAUTH_CLIENT_ID}"
+      client_secret: "${GOOGLE_OAUTH_CLIENT_SECRET}"
+      authorization_url: "https://accounts.google.com/o/oauth2/v2/auth"
+      token_url: "https://oauth2.googleapis.com/token"
+      scope: "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose"
+    serverInstructions: "Official Gmail MCP server (read-only + drafts)."

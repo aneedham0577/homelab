@@ -585,7 +585,8 @@ def run_setup(target_services: list[str] | None = None) -> None:
     hostname = env.get("HOMELAB_HOSTNAME", "homelab.home.arpa")
     cert_resolver = env.get("TRAEFIK_CERT_RESOLVER", "")
     env = ensure_bootstrap_and_locale(env)
-    ensure_certificates(env)
+    if not target_services:
+        ensure_certificates(env)
 
     os.environ.setdefault("PROJECT_ROOT", os.getcwd())
 

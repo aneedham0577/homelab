@@ -64,19 +64,11 @@ class MCPHubService(Service):
         _ensure_env_var(env, "GOOGLE_OAUTH_CLIENT_ID", "Google OAuth Client ID")
         _ensure_secret("google_oauth_client_secret", "Google OAuth Client Secret")
 
-        _ensure_env_var(env, "MS_OAUTH_CLIENT_ID", "Microsoft Entra Client ID")
-        _ensure_secret("ms_oauth_client_secret", "Microsoft Entra Client Secret")
-
-        _ensure_env_var(env, "SLACK_OAUTH_CLIENT_ID", "Slack OAuth Client ID")
-        _ensure_secret("slack_oauth_client_secret", "Slack OAuth Client Secret")
-
         _ensure_env_var(env, "SPOTIFY_OAUTH_CLIENT_ID", "Spotify OAuth Client ID")
         _ensure_secret("spotify_oauth_client_secret", "Spotify OAuth Client Secret")
 
         _ensure_env_var(env, "PLAID_CLIENT_ID", "Plaid Client ID")
         _ensure_secret("plaid_secret", "Plaid Secret")
-        _ensure_secret("plaid_wells_fargo_token", "Plaid Wells Fargo Access Token")
-        _ensure_secret("plaid_vanguard_token", "Plaid Vanguard Access Token")
 
 
 service = MCPHubService()
