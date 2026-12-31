@@ -13,7 +13,6 @@ import config from './config';
 import userRoutes from './routes/userRoutes';
 import deviceRoutes from './routes/deviceRoutes';
 import systemRoutes from './routes/systemRoutes';
-import chatRoutes from './routes/chatRoutes';
 import wordGamesRoutes from './routes/wordGamesRoutes';
 import { errorHandler, notFound } from './middleware/errorMiddleware';
 
@@ -124,7 +123,6 @@ app.get('/api/docs.json', (req: Request, res: Response) => {
 app.use('/api/users', userRoutes);
 app.use('/api', deviceRoutes);
 app.use('/api', systemRoutes);
-app.use('/api', chatRoutes);
 app.use('/api', wordGamesRoutes);
 
 // Serve static React build for non-API routes, or proxy to Vite dev server in development.

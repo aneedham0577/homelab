@@ -1,0 +1,33 @@
+version: 1.2.1
+cache: true
+
+endpoints:
+  custom:
+    - name: "LiteLLM"
+      apiKey: "${LITELLM_MASTER_KEY}"
+      baseURL: "http://litellm:4000/v1"
+      models:
+        default: ["gemini-flash", "gemini-pro"]
+        fetch: true
+      titleConvo: true
+      titleModel: "gemini-flash"
+      modelDisplayLabel: "LiteLLM"
+
+mcpServers:
+  homelab-infra:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/infra
+    timeout: 60000
+    serverInstructions: "Read-only homelab infrastructure diagnostics plus Gotify alert sending."
+
+  homelab-external:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/external
+    timeout: 60000
+    serverInstructions: "External integrations (GitHub read-only, Gmail read + draft, Google Calendar read-only)."
+
+  homelab-personal:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/personal
+    timeout: 60000
+    serverInstructions: "Read-only personal and identity homelab services (Nextcloud, Immich, Headscale, Authentik)."

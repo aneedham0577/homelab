@@ -12,6 +12,7 @@ services/unbound/volumes/redis/
 
 # Regenerable ML models / caches
 services/immich/volumes/model-cache/
+services/immich/volumes/cache/
 
 # Exclude only Ollama models until upgrading S3 storage.
 services/ollama/volumes/ollama/

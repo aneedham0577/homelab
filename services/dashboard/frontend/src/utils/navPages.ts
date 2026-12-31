@@ -12,7 +12,6 @@ export const NAV_PAGE_OPTIONS: NavPageOption[] = [
     { id: 'home', label: 'Home', path: '/home' },
     { id: 'system', label: 'System', path: '/system', role: 'dashboard-system-user' },
     { id: 'devices', label: 'Devices', path: '/devices', role: 'dashboard-devices-user' },
-    { id: 'chat', label: 'AI Chat', path: '/chat', role: 'dashboard-chat-user' },
     { id: 'wordgames', label: 'Puzzle++', path: '/wordgames', role: 'dashboard-wordgames-user' },
     { id: 'packages', label: 'Packages', path: '/packages', role: 'dashboard-packages-user' },
     { id: 'files', label: 'Sync & Files', path: '/files' },

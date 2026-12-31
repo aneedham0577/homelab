@@ -1,0 +1,25 @@
+services:
+  mcp-hub:
+    build:
+      context: ${PROJECT_ROOT}/services/mcp-hub
+    container_name: mcp-hub
+    restart: unless-stopped
+    env_file:
+      - path: ${PROJECT_ROOT}/services/mcp-hub/.env
+        required: false
+    environment:
+      TZ: ${TZ}
+      PORT: "8080"
+    networks:
+      - homelab-net
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  homelab-net:
+    external: true
+    name: homelab-net

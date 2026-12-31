@@ -37,6 +37,7 @@ services:
   nextcloud:
     build: ${PROJECT_ROOT}/services/nextcloud
     image: homelab-nextcloud:stable
+    pull_policy: build
     container_name: nextcloud
     restart: unless-stopped
     depends_on:
@@ -89,6 +90,7 @@ services:
   nextcloud-cron:
     build: ${PROJECT_ROOT}/services/nextcloud
     image: homelab-nextcloud:stable
+    pull_policy: build
     container_name: nextcloud-cron
     restart: unless-stopped
     entrypoint: /cron.sh

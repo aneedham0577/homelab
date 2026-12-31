@@ -1,0 +1,67 @@
+services:
+  librechat:
+    image: ghcr.io/danny-avila/librechat:latest
+    container_name: librechat
+    restart: unless-stopped
+    env_file:
+      - path: ${PROJECT_ROOT}/services/librechat/.env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3080
+      MONGO_URI: mongodb://librechat-mongo:27017/LibreChat
+      TZ: ${TZ}
+      DOMAIN_CLIENT: https://${LIBRECHAT_SERVICE_NAME:-ai}.${HOMELAB_HOSTNAME}
+      DOMAIN_SERVER: https://${LIBRECHAT_SERVICE_NAME:-ai}.${HOMELAB_HOSTNAME}
+      CONFIG_PATH: /app/librechat.yaml
+      NODE_EXTRA_CA_CERTS: /etc/ssl/certs/homelab-ca.crt
+      # Pass LiteLLM master key through if set in librechat/.env
+      ALLOW_EMAIL_LOGIN: "false"
+      ALLOW_REGISTRATION: "false"
+      ALLOW_SOCIAL_LOGIN: "true"
+      ALLOW_SOCIAL_REGISTRATION: "true"
+    extra_hosts:
+      - "${AUTHENTIK_SERVICE_NAME}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
+    volumes:
+      - ${PROJECT_ROOT}/services/librechat/librechat.yaml:/app/librechat.yaml:ro
+      - ${PROJECT_ROOT}/services/librechat/volumes/images:/app/client/public/images
+      - ${PROJECT_ROOT}/services/librechat/volumes/uploads:/app/uploads
+      - ${PROJECT_ROOT}/services/librechat/volumes/logs:/app/api/logs
+      - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      librechat-mongo:
+        condition: service_healthy
+      litellm:
+        condition: service_healthy
+    networks:
+      - homelab-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.librechat.rule=Host(`${LIBRECHAT_SERVICE_NAME:-ai}.${HOMELAB_HOSTNAME}`)"
+      - "traefik.http.routers.librechat.entrypoints=websecure"
+      - "traefik.http.routers.librechat.tls=true"
+      - "traefik.http.routers.librechat.tls.certresolver=${TRAEFIK_CERT_RESOLVER}"
+      - "traefik.http.services.librechat.loadbalancer.server.port=3080"
+
+  librechat-mongo:
+    image: mongo:7
+    container_name: librechat-mongo
+    restart: unless-stopped
+    command: ["mongod", "--noauth"]
+    volumes:
+      # Included in restic backups to preserve chat history
+      - ${PROJECT_ROOT}/services/librechat/volumes/mongo:/data/db
+    networks:
+      - homelab-net
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' | grep -q 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+networks:
+  homelab-net:
+    external: true
+    name: homelab-net

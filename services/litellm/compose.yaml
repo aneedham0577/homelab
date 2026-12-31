@@ -1,0 +1,26 @@
+services:
+  litellm:
+    image: ghcr.io/berriai/litellm:main-stable
+    container_name: litellm
+    restart: unless-stopped
+    command: ["--config", "/app/config.yaml", "--port", "4000"]
+    env_file:
+      - path: ${PROJECT_ROOT}/services/litellm/.env
+        required: false
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ${PROJECT_ROOT}/services/litellm/config.yaml:/app/config.yaml:ro
+    networks:
+      - homelab-net
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness')\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+networks:
+  homelab-net:
+    external: true
+    name: homelab-net

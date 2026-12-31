@@ -91,16 +91,6 @@ export const BUILTIN_HOME_LINKS: BuiltinHomeLink[] = [
         iconKey: 'devices',
     },
     {
-        id: 'internal-chat',
-        title: 'AI Chat',
-        description: 'Ask questions and run actions with an AI chat bot',
-        kind: 'internal',
-        path: '/chat',
-        color: 'info',
-        role: 'dashboard-chat-user',
-        iconKey: 'chat',
-    },
-    {
         id: 'internal-wordgames',
         title: 'Puzzle++',
         description: 'Use solvers for word games like Letterboxed',
@@ -250,6 +240,16 @@ export const BUILTIN_HOME_LINKS: BuiltinHomeLink[] = [
         color: 'primary',
         iconKey: 'logo',
         logoAlt: 'Stalwart',
+    },
+    {
+        id: 'external-ai',
+        title: 'AI',
+        description: 'Central AI agent (LibreChat + LiteLLM + MCP Hub)',
+        kind: 'external',
+        url: (h) => `https://ai.${h.homelabHostname || ''}`,
+        color: 'info',
+        iconKey: 'custom',
+        iconToken: 'mui:Chat',
     },
 ];
 

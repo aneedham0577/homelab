@@ -1,8 +1,8 @@
-# Immich — pinned to v3 (VectorChord Postgres + Valkey). See Immich upgrade docs
+# Immich — pinned to v4 (VectorChord Postgres + Valkey). See Immich upgrade docs
 # before changing IMMICH_VERSION; major bumps may require a DB engine reset.
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v3}
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-v4}
     container_name: immich-server
     restart: unless-stopped
     environment:
@@ -20,6 +20,7 @@ services:
     volumes:
       # Immich v2+ media root inside the container is /data (not /usr/src/app/upload).
       - ${PROJECT_ROOT}/services/immich/volumes/upload:/data
+      - ${PROJECT_ROOT}/services/immich/volumes/cache:/cache
       - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro
       - /etc/localtime:/etc/localtime:ro
     secrets:
@@ -42,7 +43,7 @@ services:
       disable: false
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v3}
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-v4}
     container_name: immich-machine-learning
     restart: unless-stopped
     volumes:
@@ -65,8 +66,8 @@ services:
       - homelab-net
 
   immich-postgres:
-    # VectorChord (required for Immich v3). Do not use tensorchord/pgvecto-rs.
-    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    # VectorChord (required for Immich v3+). Do not use tensorchord/pgvecto-rs.
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
     container_name: immich-postgres
     restart: unless-stopped
     environment:

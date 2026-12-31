@@ -16,5 +16,7 @@ include:
   - ./services/gotify/compose.yaml
   - ./services/rustdesk/compose.yaml
   - ./services/ddclient/compose.yaml
-  - ./services/ollama/compose.yaml
+  - ./services/litellm/compose.yaml
+  - ./services/librechat/compose.yaml
+  - ./services/mcp-hub/compose.yaml
   - ./services/headscale/compose.yaml
