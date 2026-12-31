@@ -6,6 +6,11 @@ services:
     env_file:
       - path: ${PROJECT_ROOT}/services/librechat/.env
         required: false
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        export OPENID_CLIENT_SECRET="$$(cat /run/secrets/librechat_oidc_secret)" &&
+        exec npm run backend
     environment:
       HOST: 0.0.0.0
       PORT: 3080
@@ -15,11 +20,17 @@ services:
       DOMAIN_SERVER: https://${LIBRECHAT_SERVICE_NAME:-ai}.${HOMELAB_HOSTNAME}
       CONFIG_PATH: /app/librechat.yaml
       NODE_EXTRA_CA_CERTS: /etc/ssl/certs/homelab-ca.crt
-      # Pass LiteLLM master key through if set in librechat/.env
       ALLOW_EMAIL_LOGIN: "false"
       ALLOW_REGISTRATION: "false"
       ALLOW_SOCIAL_LOGIN: "true"
       ALLOW_SOCIAL_REGISTRATION: "true"
+      OPENID_CLIENT_ID: librechat
+      OPENID_ISSUER: https://${AUTHENTIK_SERVICE_NAME}.${HOMELAB_HOSTNAME}/application/o/librechat/
+      OPENID_SCOPE: "openid profile email"
+      OPENID_CALLBACK_URL: /oauth/openid/callback
+      OPENID_BUTTON_LABEL: "Login with Authentik"
+    secrets:
+      - librechat_oidc_secret
     extra_hosts:
       - "${AUTHENTIK_SERVICE_NAME}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
     volumes:
@@ -65,3 +76,7 @@ networks:
   homelab-net:
     external: true
     name: homelab-net
+
+secrets:
+  librechat_oidc_secret:
+    file: ${PROJECT_ROOT}/volumes/secrets/librechat_oidc_secret

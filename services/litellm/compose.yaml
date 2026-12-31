@@ -3,12 +3,13 @@ services:
     image: ghcr.io/berriai/litellm:main-stable
     container_name: litellm
     restart: unless-stopped
-    command: ["--config", "/app/config.yaml", "--port", "4000"]
-    env_file:
-      - path: ${PROJECT_ROOT}/services/litellm/.env
-        required: false
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "export LITELLM_MASTER_KEY=\"$$(cat /run/secrets/litellm_master_key)\" && exec litellm --config /app/config.yaml --port 4000"
     environment:
       TZ: ${TZ}
+    secrets:
+      - litellm_master_key
     volumes:
       - ${PROJECT_ROOT}/services/litellm/config.yaml:/app/config.yaml:ro
     networks:
@@ -19,6 +20,10 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
+
+secrets:
+  litellm_master_key:
+    file: ${PROJECT_ROOT}/volumes/secrets/litellm_master_key
 
 networks:
   homelab-net:

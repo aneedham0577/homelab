@@ -607,6 +607,41 @@ entries:
       meta_launch_url: !Format ["https://%s.%s", !Env IMMICH_SERVICE_NAME, !Env HOMELAB_HOSTNAME]
       icon: icons/immich_logo.png
 
+  # LibreChat OIDC
+  - model: authentik_providers_oauth2.oauth2provider
+    id: librechat
+    identifiers:
+      name: librechat
+    attrs:
+      name: librechat
+      client_id: librechat
+      client_secret: !File /run/secrets/librechat_oidc_secret
+      client_type: confidential
+      authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-explicit-consent]]
+      invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+      signing_key: !Find [authentik_crypto.certificatekeypair, [name, "authentik Self-signed Certificate"]]
+      access_token_validity: "days=30"
+      refresh_token_validity: "days=30"
+      grant_types:
+        - authorization_code
+        - refresh_token
+      redirect_uris:
+        - url: !Format ["https://ai.%s/oauth/openid/callback", !Env HOMELAB_HOSTNAME]
+          matching_mode: strict
+      property_mappings:
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, openid]]
+        - !KeyOf scope-email
+        - !Find [authentik_providers_oauth2.scopemapping, [scope_name, profile]]
+
+  - model: authentik_core.application
+    identifiers:
+      slug: librechat
+    attrs:
+      name: AI
+      slug: librechat
+      provider: !KeyOf librechat
+      meta_launch_url: !Format ["https://ai.%s", !Env HOMELAB_HOSTNAME]
+
   # Stalwart (bookmark — admin UI; IMAP/SMTP auth is Authentik LDAP)
   - model: authentik_core.application
     identifiers:
@@ -840,6 +875,20 @@ entries:
   - model: authentik_policies.policybinding
     identifiers:
       target: !Find [authentik_core.application, [slug, immich]]
+      group: !Find [authentik_core.group, [name, homelab-admins]]
+    attrs:
+      order: 1
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !Find [authentik_core.application, [slug, librechat]]
+      group: !Find [authentik_core.group, [name, homelab-users]]
+    attrs:
+      order: 0
+
+  - model: authentik_policies.policybinding
+    identifiers:
+      target: !Find [authentik_core.application, [slug, librechat]]
       group: !Find [authentik_core.group, [name, homelab-admins]]
     attrs:
       order: 1

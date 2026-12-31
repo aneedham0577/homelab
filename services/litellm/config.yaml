@@ -1,34 +1,18 @@
 # LiteLLM Proxy Configuration
 # Documentation: https://docs.litellm.ai/docs/proxy/configs
+# Note: Users provide their own provider API keys in LibreChat UI
+# (no provider API keys are required in this file).
 
 model_list:
-  # Google Gemini API (active default)
+  # Google Gemini API (active default — key supplied per user)
   - model_name: gemini-flash
     litellm_params:
       model: gemini/gemini-2.5-flash
-      api_key: os.environ/GEMINI_API_KEY
 
   - model_name: gemini-pro
     litellm_params:
       model: gemini/gemini-2.5-pro
-      api_key: os.environ/GEMINI_API_KEY
 
-  # Future / Optional Providers (uncomment and add API keys in .env)
-  # - model_name: openrouter-auto
-  #   litellm_params:
-  #     model: openrouter/auto
-  #     api_key: os.environ/OPENROUTER_API_KEY
-  #
-  # - model_name: claude-sonnet
-  #   litellm_params:
-  #     model: anthropic/claude-sonnet-4-20250514
-  #     api_key: os.environ/ANTHROPIC_API_KEY
-  #
-  # - model_name: gpt-4o
-  #   litellm_params:
-  #     model: openai/gpt-4o
-  #     api_key: os.environ/OPENAI_API_KEY
-  #
   # Future Local Ollama (once upgraded from RPi5)
   # - model_name: local-ollama
   #   litellm_params:

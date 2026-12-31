@@ -92,6 +92,7 @@ services:
       - headscale_oidc_secret
       - nextcloud_oidc_secret
       - immich_oidc_secret
+      - librechat_oidc_secret
       - dockhand_oidc_secret
       - ldap_service_password
       - stalwart_smtp_vaultwarden_password
@@ -182,6 +183,7 @@ services:
       - headscale_oidc_secret
       - nextcloud_oidc_secret
       - immich_oidc_secret
+      - librechat_oidc_secret
       - dockhand_oidc_secret
       - ldap_service_password
       - stalwart_smtp_vaultwarden_password
@@ -239,6 +241,8 @@ secrets:
     file: ${PROJECT_ROOT}/volumes/secrets/nextcloud_oidc_secret
   immich_oidc_secret:
     file: ${PROJECT_ROOT}/volumes/secrets/immich_oidc_secret
+  librechat_oidc_secret:
+    file: ${PROJECT_ROOT}/volumes/secrets/librechat_oidc_secret
   dockhand_oidc_secret:
     file: ${PROJECT_ROOT}/volumes/secrets/dockhand_oidc_secret
   ldap_service_password:

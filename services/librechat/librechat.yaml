@@ -4,7 +4,8 @@ cache: true
 endpoints:
   custom:
     - name: "LiteLLM"
-      apiKey: "${LITELLM_MASTER_KEY}"
+      # Each user supplies their own key in the LibreChat UI (stored encrypted per user)
+      apiKey: "user_provided"
       baseURL: "http://litellm:4000/v1"
       models:
         default: ["gemini-flash", "gemini-pro"]
