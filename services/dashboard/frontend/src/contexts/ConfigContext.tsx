@@ -23,7 +23,8 @@ export const ConfigProvider = ({ children }: ConfigProviderProps) => {
             dav: '',
             cal: '',
             immich: '',
-            mail: ''
+            mail: '',
+            homelabHostname: ''
         },
         homelabHostname: ''
     });
@@ -49,7 +50,8 @@ export const ConfigProvider = ({ children }: ConfigProviderProps) => {
                             dav: d.davWebHostname || '',
                             cal: d.calWebHostname || '',
                             immich: d.immichWebHostname || '',
-                            mail: d.mailWebHostname || ''
+                            mail: d.mailWebHostname || '',
+                            homelabHostname: d.homelabHostname || ''
                         },
                         homelabHostname: d.homelabHostname || ''
                     });
