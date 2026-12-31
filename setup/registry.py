@@ -5,6 +5,8 @@ from setup.service import Service
 
 
 def get_services() -> list[Service]:
+    import importlib
+
     from services.authentik.setup import service as authentik
     from services.alerts.setup import service as alerts
     from services.dashboard.setup import service as dashboard
@@ -16,7 +18,9 @@ def get_services() -> list[Service]:
     from services.host.setup import service as host
     from services.immich.setup import service as immich
     from services.nextcloud.setup import service as nextcloud
-    from services.ollama.setup import service as ollama
+    from services.litellm.setup import service as litellm
+    from services.librechat.setup import service as librechat
+    mcp_hub = importlib.import_module("services.mcp-hub.setup").service
     from services.pihole.setup import service as pihole
     from services.restic.setup import service as restic
     from services.rustdesk.setup import service as rustdesk
@@ -47,5 +51,7 @@ def get_services() -> list[Service]:
         vaultwarden,
         rustdesk,
         ddclient,
-        ollama,
+        litellm,
+        mcp_hub,
+        librechat,
     ]
