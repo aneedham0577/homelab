@@ -126,6 +126,7 @@ router.post('/devices', requireAuth('dashboard-devices-user'), (req: Request, re
  * /api/devices/{mac}:
  *   put:
  *     summary: Update device registration properties
+ *     description: Call GET /api/devices first to look up the exact `mac` address and current device fields.
  *     tags: [Devices]
  *     security:
  *       - cookieAuth: []
@@ -156,6 +157,7 @@ router.put('/devices/:mac', requireAuth('dashboard-devices-user'), (req: Request
  * /api/devices/{mac}/favorite:
  *   post:
  *     summary: Toggle favorite flag on device
+ *     description: Call GET /api/devices first to look up the exact `mac` address.
  *     tags: [Devices]
  *     security:
  *       - cookieAuth: []
@@ -181,6 +183,7 @@ router.post('/devices/:mac/favorite', requireAuth('dashboard-devices-user'), (re
  * /api/wol:
  *   post:
  *     summary: Send Wake-on-LAN magic packet to device MAC
+ *     description: Call GET /api/devices first to look up the device's `mac` address if unknown.
  *     tags: [Devices]
  *     security:
  *       - cookieAuth: []

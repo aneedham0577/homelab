@@ -202,6 +202,7 @@ router.get('/', requireAuth('dashboard-users-user'), (req: Request, res: Respons
  * @openapi
  * /api/users/{id}:
  *   delete:
+ *     x-mcp-exclude: true
  *     summary: Delete user account
  *     tags: [Users]
  *     security:

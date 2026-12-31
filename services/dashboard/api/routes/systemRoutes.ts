@@ -46,6 +46,7 @@ router.get('/health', (req: Request, res: Response) => systemController.healthCh
  *         description: Unauthorized
  *   put:
  *     summary: Update global dashboard settings (Admin Only)
+ *     description: Call GET /api/settings first to inspect the current keys and value formats.
  *     tags: [System]
  *     security:
  *       - cookieAuth: []
@@ -67,7 +68,36 @@ router.get('/settings', requireAuth(), (req: Request, res: Response) => systemCo
 router.put('/settings', requireAuth('dashboard-settings-user'), (req: Request, res: Response) => systemController.updateSettings(req, res));
 
 // Release & Version endpoints
+/**
+ * @openapi
+ * /api/system/version:
+ *   get:
+ *     summary: Get current homelab/dashboard version info
+ *     tags: [System]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Version info payload
+ *       401:
+ *         description: Unauthorized
+ */
 router.get('/system/version', requireAuth(), (req: Request, res: Response) => systemController.getVersionInfo(req, res));
+
+/**
+ * @openapi
+ * /api/system/version-check:
+ *   post:
+ *     summary: Check for newer homelab/dashboard releases
+ *     tags: [System]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Release check result
+ *       401:
+ *         description: Unauthorized
+ */
 router.post('/system/version-check', requireAuth('dashboard-settings-user'), (req: Request, res: Response) => systemController.checkReleaseInfo(req, res));
 
 // User settings endpoints (per-user key-value store)
@@ -86,6 +116,7 @@ router.post('/system/version-check', requireAuth('dashboard-settings-user'), (re
  *         description: Unauthorized
  *   put:
  *     summary: Save user preferences
+ *     description: Call GET /api/user-settings first to inspect the current keys and value formats.
  *     tags: [System]
  *     security:
  *       - cookieAuth: []
@@ -149,6 +180,21 @@ router.put('/user-settings', requireAuth(), (req: Request, res: Response) => {
 });
 
 /** Atomically prepend one id to homeRecentIds (avoids multi-tab PUT races). */
+/**
+ * @openapi
+ * /api/user-settings/recent:
+ *   post:
+ *     x-mcp-exclude: true
+ *     summary: Record a recently visited dashboard link for the current user
+ *     tags: [System]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: Updated recents
+ *       401:
+ *         description: Unauthorized
+ */
 router.post('/user-settings/recent', requireAuth(), (req: Request, res: Response) => {
     try {
         const userId = req.user?.id;
@@ -265,6 +311,7 @@ router.post('/packages/sync', requireAuth('dashboard-packages-user'), (req: Requ
  * @openapi
  * /api/system/rustdesk-config:
  *   get:
+ *     x-mcp-exclude: true
  *     summary: Get RustDesk configuration details
  *     tags: [System]
  *     security:
@@ -302,13 +349,13 @@ router.get('/system/updates/check', requireAuth('dashboard-system-user'), (req: 
  * /api/system/secrets:
  *   get:
  *     x-mcp-exclude: true
- *     summary: List files in SECRETS_DIR (Admin Only)
+ *     summary: List secret files and their values from SECRETS_DIR (Admin Only)
  *     tags: [System]
  *     security:
  *       - cookieAuth: []
  *     responses:
  *       200:
- *         description: Secrets list
+ *         description: Map/list of secrets including their values
  *       401:
  *         description: Unauthorized
  *       403:

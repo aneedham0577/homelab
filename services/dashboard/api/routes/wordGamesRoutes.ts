@@ -186,6 +186,7 @@ router.post('/wordgames/dungleon', requireAuth('dashboard-wordgames-user'), (req
  * /api/wordgames/hangman:
  *   post:
  *     summary: Solve Hangman word puzzle
+ *     description: Returns matching candidate words and the best next letter to guess.
  *     tags: [WordGames]
  *     security:
  *       - cookieAuth: []
@@ -200,8 +201,12 @@ router.post('/wordgames/dungleon', requireAuth('dashboard-wordgames-user'), (req
  *             properties:
  *               pattern:
  *                 type: string
+ *                 description: Current word pattern using `_` for unknown letters.
+ *                 example: "_a__e"
  *               guesses:
  *                 type: string
+ *                 description: String of letters already guessed (both correct and incorrect).
+ *                 example: "aei"
  *     responses:
  *       200:
  *         description: Next letter recommendation
@@ -214,6 +219,7 @@ router.post('/wordgames/hangman', requireAuth('dashboard-wordgames-user'), (req:
  * /api/wordgames/poople:
  *   post:
  *     summary: Solve Poople word ladder puzzle
+ *     description: Finds shortest word-ladder paths changing one letter at a time from `startWord` to `endWord`.
  *     tags: [WordGames]
  *     security:
  *       - cookieAuth: []
@@ -228,8 +234,12 @@ router.post('/wordgames/hangman', requireAuth('dashboard-wordgames-user'), (req:
  *             properties:
  *               startWord:
  *                 type: string
+ *                 description: Starting word (lowercase).
+ *                 example: "iced"
  *               endWord:
  *                 type: string
+ *                 description: Target word (lowercase, same length as `startWord`).
+ *                 example: "poop"
  *     responses:
  *       200:
  *         description: Solutions payload
