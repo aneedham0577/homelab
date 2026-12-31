@@ -53,12 +53,6 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/pihole/
     iconPath: /images/homelab/pihole.png
     timeout: 60000
-    customUserVars:
-      PIHOLE_API_TOKEN:
-        title: "Pi-hole API Token"
-        description: "From Pi-hole → Settings → API (or app password)."
-    headers:
-      X-Pihole-Api-Token: "{{PIHOLE_API_TOKEN}}"
     requiresOAuth: true
     oauth:
       client_id: "librechat"
@@ -73,6 +67,12 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/gotify/
     iconPath: /images/homelab/gotify.png
     timeout: 60000
+    customUserVars:
+      GOTIFY_CLIENT_TOKEN:
+        title: "Gotify Client Token"
+        description: "From Gotify → Clients → Create Client."
+    headers:
+      X-Gotify-Client-Token: "{{GOTIFY_CLIENT_TOKEN}}"
     requiresOAuth: true
     oauth:
       client_id: "librechat"
@@ -133,7 +133,7 @@ mcpServers:
       client_secret: "${OPENID_CLIENT_SECRET}"
       authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
       token_url: "https://auth.home.aneedham.com/application/o/token/"
-      scope: "openid profile email"
+      scope: "openid profile email goauthentik.io/api"
     serverInstructions: "Read-only Authentik applications."
 
   sandbox:
@@ -165,16 +165,9 @@ mcpServers:
     customUserVars:
       DOCKHAND_API_TOKEN:
         title: "Dockhand API Token"
-        description: "From Dockhand → Settings → API Tokens."
+        description: "Create at Dockhand → /profile."
     headers:
       X-Dockhand-Api-Token: "{{DOCKHAND_API_TOKEN}}"
-    requiresOAuth: true
-    oauth:
-      client_id: "librechat"
-      client_secret: "${OPENID_CLIENT_SECRET}"
-      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
-      token_url: "https://auth.home.aneedham.com/application/o/token/"
-      scope: "openid profile email"
     serverInstructions: "Read-only Dockhand container and compose stack status."
 
   canvas:

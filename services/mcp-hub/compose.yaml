@@ -18,9 +18,11 @@ services:
       - "${AUTHENTIK_SERVICE_NAME:-auth}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
     volumes:
       - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro
+      - ${PROJECT_ROOT}/services/alerts/volumes/config/gotify_app_tokens.json:/run/gotify_app_tokens.json:ro
     secrets:
       - headscale_api_key
       - plaid_secret
+      - pihole_admin_password
     networks:
       - homelab-net
     healthcheck:
@@ -40,3 +42,5 @@ secrets:
     file: ${PROJECT_ROOT}/volumes/secrets/headscale_api_key
   plaid_secret:
     file: ${PROJECT_ROOT}/volumes/secrets/plaid_secret
+  pihole_admin_password:
+    file: ${PROJECT_ROOT}/volumes/secrets/pihole_admin_password
