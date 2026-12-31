@@ -7,7 +7,20 @@ mcp = FastMCP("pihole")
 
 
 def _headers() -> dict[str, str]:
-    return {"sid": settings.pihole_api_token} if settings.pihole_api_token else {}
+    from pathlib import Path
+    from fastmcp.server.dependencies import get_http_headers
+
+    try:
+        user_token = (get_http_headers(include_all=True).get("x-pihole-api-token") or "").strip()
+        if user_token:
+            return {"sid": user_token}
+    except Exception:
+        pass
+    token = settings.pihole_api_token
+    p = Path("/run/secrets/pihole_api_token")
+    if not token and p.exists():
+        token = p.read_text().strip()
+    return {"sid": token} if token else {}
 
 
 @mcp.tool()

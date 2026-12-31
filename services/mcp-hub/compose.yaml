@@ -10,7 +10,14 @@ services:
     environment:
       TZ: ${TZ}
       PORT: "8080"
+      AUTHENTIK_SERVICE_NAME: ${AUTHENTIK_SERVICE_NAME:-auth}
+      HOMELAB_HOSTNAME: ${HOMELAB_HOSTNAME}
+      SSL_CERT_FILE: /etc/ssl/certs/homelab-ca.crt
       PLAID_CLIENT_ID: ${PLAID_CLIENT_ID:-}
+    extra_hosts:
+      - "${AUTHENTIK_SERVICE_NAME:-auth}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
+    volumes:
+      - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro
     secrets:
       - headscale_api_key
       - plaid_secret

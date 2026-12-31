@@ -7,7 +7,20 @@ mcp = FastMCP("dockhand")
 
 
 def _headers() -> dict[str, str]:
-    return {"Authorization": f"Bearer {settings.dockhand_api_token}"} if settings.dockhand_api_token else {}
+    from pathlib import Path
+    from fastmcp.server.dependencies import get_http_headers
+
+    try:
+        user_token = (get_http_headers(include_all=True).get("x-dockhand-api-token") or "").strip()
+        if user_token:
+            return {"Authorization": f"Bearer {user_token}"}
+    except Exception:
+        pass
+    token = settings.dockhand_api_token
+    p = Path("/run/secrets/dockhand_api_token")
+    if not token and p.exists():
+        token = p.read_text().strip()
+    return {"Authorization": f"Bearer {token}"} if token else {}
 
 
 @mcp.tool()

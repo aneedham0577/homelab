@@ -8,6 +8,7 @@ from starlette.applications import Starlette
 from starlette.responses import JSONResponse
 from starlette.routing import Mount, Route
 
+from mcp_hub.auth import RequireAuthentikGroupMiddleware
 from mcp_hub.servers import (
     authentik,
     canvas,
@@ -16,6 +17,7 @@ from mcp_hub.servers import (
     gatus,
     gotify,
     headscale,
+    image_gen,
     immich,
     nextcloud,
     pihole,
@@ -30,17 +32,18 @@ async def health(_request):
 
 
 SERVICES = {
-    "gatus": gatus.mcp.http_app(path="/"),
-    "pihole": pihole.mcp.http_app(path="/"),
-    "gotify": gotify.mcp.http_app(path="/"),
+    "gatus": RequireAuthentikGroupMiddleware(gatus.mcp.http_app(path="/")),
+    "pihole": RequireAuthentikGroupMiddleware(pihole.mcp.http_app(path="/")),
+    "gotify": RequireAuthentikGroupMiddleware(gotify.mcp.http_app(path="/")),
     "immich": immich.mcp.http_app(path="/"),
-    "headscale": headscale.mcp.http_app(path="/"),
-    "authentik": authentik.mcp.http_app(path="/"),
+    "headscale": RequireAuthentikGroupMiddleware(headscale.mcp.http_app(path="/")),
+    "authentik": RequireAuthentikGroupMiddleware(authentik.mcp.http_app(path="/")),
     "sandbox": sandbox.mcp.http_app(path="/"),
-    "dockhand": dockhand.mcp.http_app(path="/"),
+    "dockhand": RequireAuthentikGroupMiddleware(dockhand.mcp.http_app(path="/")),
     "canvas": canvas.mcp.http_app(path="/"),
     "nextcloud": nextcloud.mcp.http_app(path="/"),
     "finance": finance.mcp.http_app(path="/"),
+    "image-gen": image_gen.mcp.http_app(path="/"),
     "spotify": spotify.mcp.http_app(path="/"),
 }
 

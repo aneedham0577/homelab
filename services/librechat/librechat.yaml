@@ -20,6 +20,7 @@ mcpSettings:
     - "http://mcp-hub:8080"
     - "https://api.githubcopilot.com"
     - "https://gmailmcp.googleapis.com"
+    - "https://mapstools.googleapis.com"
     - "https://workspacemcp.googleapis.com"
     - "https://auth.home.aneedham.com"
     - "auth.home.aneedham.com"
@@ -38,6 +39,13 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/gatus/
     iconPath: /images/homelab/gatus.png
     timeout: 60000
+    requiresOAuth: true
+    oauth:
+      client_id: "librechat"
+      client_secret: "${OPENID_CLIENT_SECRET}"
+      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
+      token_url: "https://auth.home.aneedham.com/application/o/token/"
+      scope: "openid profile email"
     serverInstructions: "Read-only Gatus endpoint health statuses."
 
   pihole:
@@ -45,6 +53,19 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/pihole/
     iconPath: /images/homelab/pihole.png
     timeout: 60000
+    customUserVars:
+      PIHOLE_API_TOKEN:
+        title: "Pi-hole API Token"
+        description: "From Pi-hole → Settings → API (or app password)."
+    headers:
+      X-Pihole-Api-Token: "{{PIHOLE_API_TOKEN}}"
+    requiresOAuth: true
+    oauth:
+      client_id: "librechat"
+      client_secret: "${OPENID_CLIENT_SECRET}"
+      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
+      token_url: "https://auth.home.aneedham.com/application/o/token/"
+      scope: "openid profile email"
     serverInstructions: "Read-only Pi-hole DNS summary statistics."
 
   gotify:
@@ -52,6 +73,13 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/gotify/
     iconPath: /images/homelab/gotify.png
     timeout: 60000
+    requiresOAuth: true
+    oauth:
+      client_id: "librechat"
+      client_secret: "${OPENID_CLIENT_SECRET}"
+      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
+      token_url: "https://auth.home.aneedham.com/application/o/token/"
+      scope: "openid profile email"
     serverInstructions: "Send Gotify alerts and read recent notifications."
 
   github:
@@ -72,13 +100,26 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/immich/
     iconPath: /images/homelab/immich.png
     timeout: 60000
-    serverInstructions: "Read-only Immich photo/video library statistics."
+    customUserVars:
+      IMMICH_API_KEY:
+        title: "Immich API Key"
+        description: "Generate in Immich → Account Settings → API Keys."
+    headers:
+      X-Immich-Api-Key: "{{IMMICH_API_KEY}}"
+    serverInstructions: "Read-only Immich photo/video library statistics and semantic search."
 
   headscale:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/headscale/
     iconPath: /images/homelab/headscale.png
     timeout: 60000
+    requiresOAuth: true
+    oauth:
+      client_id: "librechat"
+      client_secret: "${OPENID_CLIENT_SECRET}"
+      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
+      token_url: "https://auth.home.aneedham.com/application/o/token/"
+      scope: "openid profile email"
     serverInstructions: "Read-only Headscale tailnet nodes and status."
 
   authentik:
@@ -86,6 +127,13 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/authentik/
     iconPath: /images/homelab/authentik.png
     timeout: 60000
+    requiresOAuth: true
+    oauth:
+      client_id: "librechat"
+      client_secret: "${OPENID_CLIENT_SECRET}"
+      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
+      token_url: "https://auth.home.aneedham.com/application/o/token/"
+      scope: "openid profile email"
     serverInstructions: "Read-only Authentik applications."
 
   sandbox:
@@ -114,11 +162,25 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/dockhand/
     iconPath: /images/homelab/dockhand.png
     timeout: 60000
+    customUserVars:
+      DOCKHAND_API_TOKEN:
+        title: "Dockhand API Token"
+        description: "From Dockhand → Settings → API Tokens."
+    headers:
+      X-Dockhand-Api-Token: "{{DOCKHAND_API_TOKEN}}"
+    requiresOAuth: true
+    oauth:
+      client_id: "librechat"
+      client_secret: "${OPENID_CLIENT_SECRET}"
+      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
+      token_url: "https://auth.home.aneedham.com/application/o/token/"
+      scope: "openid profile email"
     serverInstructions: "Read-only Dockhand container and compose stack status."
 
   canvas:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/canvas/
+    iconPath: /images/homelab/canvas.png
     timeout: 60000
     customUserVars:
       CANVAS_BASE_URL:
@@ -152,6 +214,7 @@ mcpServers:
   finance:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/finance/
+    iconPath: /images/homelab/plaid.png
     timeout: 60000
     customUserVars:
       PLAID_WELLS_FARGO_TOKEN:
@@ -168,6 +231,7 @@ mcpServers:
   gmail:
     type: streamable-http
     url: https://gmailmcp.googleapis.com/mcp/v1
+    iconPath: /images/homelab/gmail.png
     timeout: 60000
     oauth:
       client_id: "${GOOGLE_OAUTH_CLIENT_ID}"
@@ -180,6 +244,7 @@ mcpServers:
   spotify:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/spotify/
+    iconPath: /images/homelab/spotify.png
     timeout: 60000
     requiresOAuth: true
     oauth:
@@ -189,3 +254,29 @@ mcpServers:
       token_url: "https://accounts.spotify.com/api/token"
       scope: "user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-modify-private"
     serverInstructions: "Spotify currently playing track and playlists (per-user OAuth)."
+
+  image-gen:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/image-gen/
+    iconPath: /images/homelab/homelab.png
+    timeout: 60000
+    customUserVars:
+      OPENROUTER_API_KEY:
+        title: "OpenRouter API Key"
+        description: "Your personal OpenRouter API key for image generation."
+    headers:
+      X-OpenRouter-Api-Key: "{{OPENROUTER_API_KEY}}"
+    serverInstructions: "Generate images via OpenRouter using the user's personal API key."
+
+  google-maps:
+    type: streamable-http
+    url: https://mapstools.googleapis.com/mcp
+    iconPath: /images/homelab/google-maps.png
+    timeout: 60000
+    oauth:
+      client_id: "${GOOGLE_OAUTH_CLIENT_ID}"
+      client_secret: "${GOOGLE_OAUTH_CLIENT_SECRET}"
+      authorization_url: "https://accounts.google.com/o/oauth2/v2/auth"
+      token_url: "https://oauth2.googleapis.com/token"
+      scope: "https://www.googleapis.com/auth/maps-platform.mapstools"
+    serverInstructions: "Official Google Maps MCP server (search_places, compute_routes, lookup_weather, resolve_names)."
