@@ -53,6 +53,12 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/github/
     iconPath: /images/homelab/github_logo.png
     timeout: 60000
+    oauth:
+      client_id: "${GITHUB_OAUTH_CLIENT_ID}"
+      client_secret: "${GITHUB_OAUTH_CLIENT_SECRET}"
+      authorization_url: "https://github.com/login/oauth/authorize"
+      token_url: "https://github.com/login/oauth/access_token"
+      scope: "read:user repo"
     serverInstructions: "Read-only GitHub repositories and issues."
 
   immich:

@@ -16,6 +16,7 @@ services:
         export CREDS_KEY="$$(printf '%s:creds_key' "$$SECRET" | sha256sum | cut -c1-64)";
         export CREDS_IV="$$(printf '%s:creds_iv' "$$SECRET" | sha256sum | cut -c1-32)";
         export OPENID_SESSION_SECRET="$$(printf '%s:session' "$$SECRET" | sha256sum | cut -d' ' -f1)";
+        if [ -f /run/secrets/github_oauth_client_secret ]; then export GITHUB_OAUTH_CLIENT_SECRET="$$(cat /run/secrets/github_oauth_client_secret)"; fi;
         exec npm run backend
     environment:
       HOST: 0.0.0.0
@@ -35,11 +36,13 @@ services:
       OPENID_SCOPE: "openid profile email"
       OPENID_CALLBACK_URL: /oauth/openid/callback
       OPENID_BUTTON_LABEL: "Login with Authentik"
+      GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:-}
       GOOGLE_KEY: user_provided
       OPENAI_API_KEY: user_provided
       ANTHROPIC_API_KEY: user_provided
     secrets:
       - librechat_oidc_secret
+      - github_oauth_client_secret
     extra_hosts:
       - "${AUTHENTIK_SERVICE_NAME}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
     volumes:
@@ -88,3 +91,5 @@ networks:
 secrets:
   librechat_oidc_secret:
     file: ${PROJECT_ROOT}/volumes/secrets/librechat_oidc_secret
+  github_oauth_client_secret:
+    file: ${PROJECT_ROOT}/volumes/secrets/github_oauth_client_secret
