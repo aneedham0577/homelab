@@ -53,7 +53,9 @@ LibreChat connects directly to GitHub's official remote MCP server (`https://api
    - **Request user authorization (OAuth) during installation:** Checked
    - **Webhook → Active:** Unchecked
    - **Repository permissions (Read-only):** `Metadata`, `Contents`, `Issues`, `Pull requests`, `Actions`
-2. Run `./setup.py --service librechat` to store:
+2. **Install the GitHub App** on your account (required for private repos):
+   - In your GitHub App settings → **Install App** → choose your account → select **All repositories** or only the specific repos you want the assistant to access.
+3. Run `./setup.py --service librechat` to store:
    - **Client ID** → `GITHUB_OAUTH_CLIENT_ID` in root `.env`
    - **Client Secret** → `volumes/secrets/github_oauth_client_secret` (`0600`)
-3. Recreate `librechat`, then click **`github` → Authenticate / Connect** inside LibreChat.
+4. Recreate `librechat`, then click **`github` → Authenticate / Connect** inside LibreChat.
