@@ -208,6 +208,21 @@ def _build_dashboard_app():
         print(f"[mcp-hub] Could not load Dashboard OpenAPI spec from {spec_url}: {exc}")
         return None
 
+    # Skip any OpenAPI operation marked x-mcp-exclude: true.
+    if isinstance(spec.get("paths"), dict):
+        filtered_paths = {}
+        for path, item in spec["paths"].items():
+            if not isinstance(item, dict):
+                continue
+            kept_ops = {
+                method: op
+                for method, op in item.items()
+                if not (isinstance(op, dict) and op.get("x-mcp-exclude") is True)
+            }
+            if kept_ops:
+                filtered_paths[path] = kept_ops
+        spec["paths"] = filtered_paths
+
     class _AuthPassthroughClient(httpx.AsyncClient):
         async def send(self, request, *args, **kwargs):
             auth = current_auth.get()

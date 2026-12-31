@@ -301,6 +301,7 @@ router.get('/system/updates/check', requireAuth('dashboard-system-user'), (req: 
  * @openapi
  * /api/system/secrets:
  *   get:
+ *     x-mcp-exclude: true
  *     summary: List files in SECRETS_DIR (Admin Only)
  *     tags: [System]
  *     security:

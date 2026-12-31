@@ -32,6 +32,7 @@ const loginLimiter = rateLimit({
  * @openapi
  * /api/users/login:
  *   post:
+ *     x-mcp-exclude: true
  *     summary: Local user login
  *     tags: [Users]
  *     requestBody:
@@ -63,6 +64,7 @@ router.post('/login', loginLimiter, (req: Request, res: Response) => userControl
  * @openapi
  * /api/users/sso-login:
  *   get:
+ *     x-mcp-exclude: true
  *     summary: Initiate SSO authentication flow
  *     tags: [Users]
  *     responses:
@@ -76,6 +78,7 @@ router.get('/sso-login', (req: Request, res: Response) => userController.ssoLogi
  * @openapi
  * /api/users/sso-callback:
  *   get:
+ *     x-mcp-exclude: true
  *     summary: SSO OIDC callback handler
  *     tags: [Users]
  *     responses:
@@ -89,6 +92,7 @@ router.get('/sso-callback', (req: Request, res: Response) => userController.ssoC
  * @openapi
  * /api/users/logout:
  *   post:
+ *     x-mcp-exclude: true
  *     summary: User logout
  *     tags: [Users]
  *     responses:
