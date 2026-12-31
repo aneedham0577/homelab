@@ -1,34 +1,77 @@
-version: 1.2.1
+version: 1.3.13
 cache: true
 
+# Native endpoints (Google, OpenAI, Anthropic) are enabled via compose.yaml
+# with user_provided keys for full native tool-calling compatibility.
+# OpenRouter stays here with fetch: true for live dynamic model discovery.
 endpoints:
   custom:
-    - name: "LiteLLM"
-      # Each user supplies their own key in the LibreChat UI (stored encrypted per user)
+    - name: "OpenRouter"
       apiKey: "user_provided"
-      baseURL: "http://litellm:4000/v1"
+      baseURL: "https://openrouter.ai/api/v1"
       models:
-        default: ["gemini-flash", "gemini-pro"]
+        default: ["openrouter/auto"]
         fetch: true
       titleConvo: true
-      titleModel: "gemini-flash"
-      modelDisplayLabel: "LiteLLM"
+      modelDisplayLabel: "OpenRouter"
+
+mcpSettings:
+  allowedDomains:
+    - "http://mcp-hub:8080"
 
 mcpServers:
-  homelab-infra:
+  host:
     type: streamable-http
-    url: http://mcp-hub:8080/mcp/infra
+    url: http://mcp-hub:8080/mcp/host/
+    iconPath: /images/homelab/homelab_logo.png
     timeout: 60000
-    serverInstructions: "Read-only homelab infrastructure diagnostics plus Gotify alert sending."
+    serverInstructions: "Read-only host CPU, memory, and disk usage."
 
-  homelab-external:
+  gatus:
     type: streamable-http
-    url: http://mcp-hub:8080/mcp/external
+    url: http://mcp-hub:8080/mcp/gatus/
+    iconPath: /images/homelab/gatus_logo.png
     timeout: 60000
-    serverInstructions: "External integrations (GitHub read-only, Gmail read + draft, Google Calendar read-only)."
+    serverInstructions: "Read-only Gatus endpoint health statuses."
 
-  homelab-personal:
+  pihole:
     type: streamable-http
-    url: http://mcp-hub:8080/mcp/personal
+    url: http://mcp-hub:8080/mcp/pihole/
+    iconPath: /images/homelab/pi_hole_logo.png
     timeout: 60000
-    serverInstructions: "Read-only personal and identity homelab services (Nextcloud, Immich, Headscale, Authentik)."
+    serverInstructions: "Read-only Pi-hole DNS summary statistics."
+
+  gotify:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/gotify/
+    iconPath: /images/homelab/gotify_logo.png
+    timeout: 60000
+    serverInstructions: "Send Gotify alerts and read recent notifications."
+
+  github:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/github/
+    iconPath: /images/homelab/github_logo.png
+    timeout: 60000
+    serverInstructions: "Read-only GitHub repositories and issues."
+
+  immich:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/immich/
+    iconPath: /images/homelab/immich_logo.png
+    timeout: 60000
+    serverInstructions: "Read-only Immich photo/video library statistics."
+
+  headscale:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/headscale/
+    iconPath: /images/homelab/headscale_logo.png
+    timeout: 60000
+    serverInstructions: "Read-only Headscale tailnet nodes and status."
+
+  authentik:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/authentik/
+    iconPath: /images/homelab/authentik_logo.png
+    timeout: 60000
+    serverInstructions: "Read-only Authentik applications."

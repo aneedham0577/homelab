@@ -637,7 +637,7 @@ entries:
     identifiers:
       slug: librechat
     attrs:
-      name: AI
+      name: LibreChat
       slug: librechat
       provider: !KeyOf librechat
       meta_launch_url: !Format ["https://ai.%s", !Env HOMELAB_HOSTNAME]

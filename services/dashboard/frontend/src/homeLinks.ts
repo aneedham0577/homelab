@@ -243,13 +243,13 @@ export const BUILTIN_HOME_LINKS: BuiltinHomeLink[] = [
     },
     {
         id: 'external-ai',
-        title: 'AI',
-        description: 'Central AI agent (LibreChat + LiteLLM + MCP Hub)',
+        title: 'LibreChat',
+        description: 'Central AI agent (LibreChat + MCP Hub)',
         kind: 'external',
         url: (h) => `https://ai.${h.homelabHostname || ''}`,
         color: 'info',
-        iconKey: 'custom',
-        iconToken: 'mui:Chat',
+        iconKey: 'logo',
+        logoAlt: 'LibreChat',
     },
 ];
 

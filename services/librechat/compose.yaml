@@ -35,6 +35,9 @@ services:
       OPENID_SCOPE: "openid profile email"
       OPENID_CALLBACK_URL: /oauth/openid/callback
       OPENID_BUTTON_LABEL: "Login with Authentik"
+      GOOGLE_KEY: user_provided
+      OPENAI_API_KEY: user_provided
+      ANTHROPIC_API_KEY: user_provided
     secrets:
       - librechat_oidc_secret
     extra_hosts:
@@ -42,14 +45,13 @@ services:
     volumes:
       - ${PROJECT_ROOT}/services/librechat/librechat.yaml:/app/librechat.yaml:ro
       - ${PROJECT_ROOT}/services/librechat/volumes/images:/app/client/public/images
+      - ${PROJECT_ROOT}/services/dashboard/frontend/src/assets:/app/client/public/images/homelab:ro
       - ${PROJECT_ROOT}/services/librechat/volumes/uploads:/app/uploads
       - ${PROJECT_ROOT}/services/librechat/volumes/logs:/app/api/logs
       - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro
       - /etc/localtime:/etc/localtime:ro
     depends_on:
       librechat-mongo:
-        condition: service_healthy
-      litellm:
         condition: service_healthy
     networks:
       - homelab-net

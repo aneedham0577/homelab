@@ -245,7 +245,6 @@ class AuthentikService(Service):
         gen_secret("nextcloud_oidc_secret", 32)
         gen_secret("immich_oidc_secret", 32)
         gen_secret("librechat_oidc_secret", 32)
-        gen_secret("litellm_master_key", 32)
         gen_secret("host_api_token", 32)
         sync_authentik_branding_assets()
 

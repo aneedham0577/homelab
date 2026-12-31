@@ -18,7 +18,6 @@ def get_services() -> list[Service]:
     from services.host.setup import service as host
     from services.immich.setup import service as immich
     from services.nextcloud.setup import service as nextcloud
-    from services.litellm.setup import service as litellm
     from services.librechat.setup import service as librechat
     mcp_hub = importlib.import_module("services.mcp-hub.setup").service
     from services.pihole.setup import service as pihole
@@ -51,7 +50,6 @@ def get_services() -> list[Service]:
         vaultwarden,
         rustdesk,
         ddclient,
-        litellm,
         mcp_hub,
         librechat,
     ]

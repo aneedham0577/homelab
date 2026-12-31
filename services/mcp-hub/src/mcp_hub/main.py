@@ -1,10 +1,17 @@
-"""Unified FastMCP Hub mounting grouped Streamable HTTP endpoints:
-- /mcp/infra     (read-only infrastructure + Gotify alerts)
-- /mcp/external  (GitHub read-only, Gmail/Calendar stubs)
-- /mcp/personal  (Immich, Headscale, Authentik read-only)
+"""Unified FastMCP Hub mounting one Streamable HTTP endpoint per service:
+- /mcp/host/
+- /mcp/gatus/
+- /mcp/pihole/
+- /mcp/gotify/
+- /mcp/github/
+- /mcp/immich/
+- /mcp/headscale/
+- /mcp/authentik/
 """
 
 from __future__ import annotations
+
+from contextlib import AsyncExitStack, asynccontextmanager
 
 import httpx
 import psutil
@@ -15,15 +22,20 @@ from starlette.routing import Mount, Route
 
 from mcp_hub.config import settings
 
-infra_mcp = FastMCP("homelab-infra")
-external_mcp = FastMCP("homelab-external")
-personal_mcp = FastMCP("homelab-personal")
+host_mcp = FastMCP("host")
+gatus_mcp = FastMCP("gatus")
+pihole_mcp = FastMCP("pihole")
+gotify_mcp = FastMCP("gotify")
+github_mcp = FastMCP("github")
+immich_mcp = FastMCP("immich")
+headscale_mcp = FastMCP("headscale")
+authentik_mcp = FastMCP("authentik")
 
 
-# --- Infra (Read-only + Gotify alerts) ---
+# --- Host ---
 
 
-@infra_mcp.tool()
+@host_mcp.tool()
 def host_stats() -> dict:
     """Return basic CPU, memory, and disk usage for the mcp-hub host."""
     mem = psutil.virtual_memory()
@@ -38,7 +50,10 @@ def host_stats() -> dict:
     }
 
 
-@infra_mcp.tool()
+# --- Gatus ---
+
+
+@gatus_mcp.tool()
 async def gatus_statuses() -> list | dict:
     """Fetch current endpoint health statuses from Gatus (read-only)."""
     async with httpx.AsyncClient(timeout=10.0) as client:
@@ -47,7 +62,10 @@ async def gatus_statuses() -> list | dict:
         return resp.json()
 
 
-@infra_mcp.tool()
+# --- Pi-hole ---
+
+
+@pihole_mcp.tool()
 async def pihole_summary() -> dict:
     """Fetch DNS summary statistics from Pi-hole (read-only)."""
     headers = {}
@@ -62,7 +80,10 @@ async def pihole_summary() -> dict:
         return resp.json()
 
 
-@infra_mcp.tool()
+# --- Gotify ---
+
+
+@gotify_mcp.tool()
 async def gotify_send_alert(title: str, message: str, priority: int = 5) -> dict:
     """Send an alert notification via Gotify."""
     if not settings.gotify_app_token:
@@ -77,7 +98,7 @@ async def gotify_send_alert(title: str, message: str, priority: int = 5) -> dict
         return resp.json()
 
 
-@infra_mcp.tool()
+@gotify_mcp.tool()
 async def gotify_recent_messages(limit: int = 10) -> dict:
     """List recent Gotify messages (read-only)."""
     if not settings.gotify_client_token:
@@ -92,7 +113,7 @@ async def gotify_recent_messages(limit: int = 10) -> dict:
         return resp.json()
 
 
-# --- External (GitHub read-only + Gmail/Calendar status) ---
+# --- GitHub ---
 
 
 def _github_headers() -> dict[str, str]:
@@ -102,7 +123,7 @@ def _github_headers() -> dict[str, str]:
     return headers
 
 
-@external_mcp.tool()
+@github_mcp.tool()
 async def github_list_repos(per_page: int = 20) -> list | dict:
     """List repositories accessible to the configured GitHub token (read-only)."""
     if not settings.github_token:
@@ -125,7 +146,7 @@ async def github_list_repos(per_page: int = 20) -> list | dict:
         ]
 
 
-@external_mcp.tool()
+@github_mcp.tool()
 async def github_list_issues(repo: str, state: str = "open", per_page: int = 20) -> list | dict:
     """List issues for a GitHub repo (e.g. 'owner/repo') (read-only)."""
     if not settings.github_token:
@@ -149,10 +170,10 @@ async def github_list_issues(repo: str, state: str = "open", per_page: int = 20)
         ]
 
 
-# --- Personal & Identity (Read-only) ---
+# --- Immich ---
 
 
-@personal_mcp.tool()
+@immich_mcp.tool()
 async def immich_server_stats() -> dict:
     """Fetch photo/video/storage statistics from Immich (read-only)."""
     if not settings.immich_api_key:
@@ -166,7 +187,10 @@ async def immich_server_stats() -> dict:
         return resp.json()
 
 
-@personal_mcp.tool()
+# --- Headscale ---
+
+
+@headscale_mcp.tool()
 async def headscale_list_nodes() -> dict:
     """List Headscale tailnet nodes and status (read-only)."""
     if not settings.headscale_api_key:
@@ -180,7 +204,10 @@ async def headscale_list_nodes() -> dict:
         return resp.json()
 
 
-@personal_mcp.tool()
+# --- Authentik ---
+
+
+@authentik_mcp.tool()
 async def authentik_list_applications(page_size: int = 25) -> dict:
     """List Authentik applications (read-only)."""
     if not settings.authentik_api_token:
@@ -199,16 +226,30 @@ async def health(_request):
     return JSONResponse({"status": "ok"})
 
 
-infra_app = infra_mcp.http_app(path="/")
-external_app = external_mcp.http_app(path="/")
-personal_app = personal_mcp.http_app(path="/")
+SERVICES = {
+    "host": host_mcp.http_app(path="/"),
+    "gatus": gatus_mcp.http_app(path="/"),
+    "pihole": pihole_mcp.http_app(path="/"),
+    "gotify": gotify_mcp.http_app(path="/"),
+    "github": github_mcp.http_app(path="/"),
+    "immich": immich_mcp.http_app(path="/"),
+    "headscale": headscale_mcp.http_app(path="/"),
+    "authentik": authentik_mcp.http_app(path="/"),
+}
+
+
+@asynccontextmanager
+async def combined_lifespan(parent_app):
+    async with AsyncExitStack() as stack:
+        for sub_app in SERVICES.values():
+            await stack.enter_async_context(sub_app.lifespan(parent_app))
+        yield
+
 
 app = Starlette(
     routes=[
         Route("/health", health),
-        Mount("/mcp/infra", app=infra_app),
-        Mount("/mcp/external", app=external_app),
-        Mount("/mcp/personal", app=personal_app),
+        *[Mount(f"/mcp/{name}", app=sub_app) for name, sub_app in SERVICES.items()],
     ],
-    lifespan=infra_app.lifespan,
+    lifespan=combined_lifespan,
 )
