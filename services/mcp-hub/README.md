@@ -30,3 +30,4 @@ See [docs/integrations/README.md](docs/integrations/README.md) for per-app setup
 
 - Not exposed via Traefik—only reachable by containers on `homelab-net` (e.g., LibreChat).
 - `vaultwarden` is intentionally excluded.
+- **Nextcloud (per-user):** Even with Authentik SSO, create an App Password in Nextcloud (**Settings → Security → Devices & sessions → Create new app password**) and paste your username + app password into LibreChat's `nextcloud` MCP settings (`customUserVars`).

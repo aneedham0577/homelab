@@ -37,7 +37,7 @@ async def nextcloud_list_files(path: str = "") -> list | dict:
     if not auth:
         return {"error": "NEXTCLOUD_USERNAME and NEXTCLOUD_APP_PASSWORD are not configured."}
     clean = path.lstrip("/")
-    url = f"{_dav_base()}/{clean}"
+    url = f"{_dav_base(auth[0])}/{clean}"
     async with httpx.AsyncClient(timeout=15.0) as client:
         resp = await client.request("PROPFIND", url, auth=auth, headers={"Depth": "1"})
         resp.raise_for_status()
@@ -61,7 +61,7 @@ async def nextcloud_search_files(query: str, max_results: int = 25) -> list | di
 <d:searchrequest xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns">
   <d:basicsearch>
     <d:select><d:prop><d:displayname/><d:getcontentlength/></d:prop></d:select>
-    <d:from><d:scope><d:href>/files/{settings.nextcloud_username}</d:href><d:depth>infinity</d:depth></d:scope></d:from>
+    <d:from><d:scope><d:href>/files/{auth[0]}</d:href><d:depth>infinity</d:depth></d:scope></d:from>
     <d:where><d:like><d:prop><d:displayname/></d:prop><d:literal>%{query}%</d:literal></d:like></d:where>
     <d:limit><d:nresults>{min(max(max_results, 1), 100)}</d:nresults></d:limit>
   </d:basicsearch>
@@ -94,7 +94,7 @@ async def nextcloud_read_file(path: str, max_chars: int = 8000) -> dict:
         return {"error": "NEXTCLOUD_USERNAME and NEXTCLOUD_APP_PASSWORD are not configured."}
     clean_path = path.lstrip("/")
     async with httpx.AsyncClient(timeout=15.0) as client:
-        resp = await client.get(f"{_dav_base()}/{clean_path}", auth=auth)
+        resp = await client.get(f"{_dav_base(auth[0])}/{clean_path}", auth=auth)
         resp.raise_for_status()
     cap = min(max(max_chars, 500), 30000)
     return {"path": clean_path, "truncated": len(resp.text) > cap, "content": resp.text[:cap]}
