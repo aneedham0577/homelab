@@ -55,7 +55,7 @@ services:
     volumes:
       - ${PROJECT_ROOT}/services/librechat/librechat.yaml:/app/librechat.yaml:ro
       - ${PROJECT_ROOT}/services/librechat/volumes/images:/app/client/public/images
-      - ${PROJECT_ROOT}/services/dashboard/frontend/src/assets:/app/client/public/images/homelab:ro
+      - ${PROJECT_ROOT}/assets/logos:/app/client/public/images/homelab:ro
       - ${PROJECT_ROOT}/services/librechat/volumes/uploads:/app/uploads
       - ${PROJECT_ROOT}/services/librechat/volumes/logs:/app/api/logs
       - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro

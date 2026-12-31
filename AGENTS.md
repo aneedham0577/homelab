@@ -36,3 +36,8 @@
 - `services/<name>/README.md` — Per-service documentation.
 - `services/<name>/docs/` — Additional service-specific guides (e.g., per-app integration docs).
 - Keep docs, prompts, and configs free of host-specific hardware names and hardcoded IPs/domains (prefer env vars).
+
+## Shared Assets
+
+- Store shared service logos and icons in the root `assets/logos/` directory using clean `<service>.png` / `<service>.svg` filenames.
+- Reference them from LibreChat (`/images/homelab/<service>.png`), Dashboard, Authentik, and Gotify instead of duplicating image files across service folders.

@@ -66,28 +66,18 @@ import {
     type HomeWidgetType,
 } from '../home/widgets';
 import { WidgetTypePreview } from '../home/WidgetTypePreview';
-import PiHoleLogo from '../assets/pi_hole_logo.png';
-import VaultwardenLogo from '../assets/vaultwarden_logo.png';
-import GatusLogo from '../assets/gatus_logo.png';
-import GotifyLogo from '../assets/gotify_logo.png';
-import AuthIcon from '../assets/authentik_logo.png';
-import DockhandLogo from '../assets/dockhand_logo.png';
-import NextcloudLogo from '../assets/nextcloud_logo.png';
-import ImmichLogo from '../assets/immich_logo.png';
-import StalwartLogo from '../assets/stalwart_logo.png';
-import LibreChatLogo from '../assets/librechat_logo.png';
 
 const LOGO_BY_ID: Record<string, string> = {
-    'external-pihole': PiHoleLogo,
-    'external-dockhand': DockhandLogo,
-    'external-vaultwarden': VaultwardenLogo,
-    'external-gatus': GatusLogo,
-    'external-gotify': GotifyLogo,
-    'external-authentik': AuthIcon,
-    'external-nextcloud': NextcloudLogo,
-    'external-immich': ImmichLogo,
-    'external-stalwart': StalwartLogo,
-    'external-ai': LibreChatLogo,
+    'external-pihole': '/logos/pihole.png',
+    'external-dockhand': '/logos/dockhand.png',
+    'external-vaultwarden': '/logos/vaultwarden.png',
+    'external-gatus': '/logos/gatus.png',
+    'external-gotify': '/logos/gotify.png',
+    'external-authentik': '/logos/authentik.png',
+    'external-nextcloud': '/logos/nextcloud.png',
+    'external-immich': '/logos/immich.png',
+    'external-stalwart': '/logos/stalwart.png',
+    'external-ai': '/logos/librechat.png',
 };
 
 import {

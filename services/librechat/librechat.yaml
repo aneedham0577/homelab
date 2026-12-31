@@ -36,28 +36,28 @@ mcpServers:
   gatus:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/gatus/
-    iconPath: /images/homelab/gatus_logo.png
+    iconPath: /images/homelab/gatus.png
     timeout: 60000
     serverInstructions: "Read-only Gatus endpoint health statuses."
 
   pihole:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/pihole/
-    iconPath: /images/homelab/pi_hole_logo.png
+    iconPath: /images/homelab/pihole.png
     timeout: 60000
     serverInstructions: "Read-only Pi-hole DNS summary statistics."
 
   gotify:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/gotify/
-    iconPath: /images/homelab/gotify_logo.png
+    iconPath: /images/homelab/gotify.png
     timeout: 60000
     serverInstructions: "Send Gotify alerts and read recent notifications."
 
   github:
     type: streamable-http
     url: https://api.githubcopilot.com/mcp/
-    iconPath: /images/homelab/github_logo.png
+    iconPath: /images/homelab/github.png
     timeout: 60000
     oauth:
       client_id: "${GITHUB_OAUTH_CLIENT_ID}"
@@ -70,35 +70,35 @@ mcpServers:
   immich:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/immich/
-    iconPath: /images/homelab/immich_logo.png
+    iconPath: /images/homelab/immich.png
     timeout: 60000
     serverInstructions: "Read-only Immich photo/video library statistics."
 
   headscale:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/headscale/
-    iconPath: /images/homelab/headscale_logo.png
+    iconPath: /images/homelab/headscale.png
     timeout: 60000
     serverInstructions: "Read-only Headscale tailnet nodes and status."
 
   authentik:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/authentik/
-    iconPath: /images/homelab/authentik_logo.png
+    iconPath: /images/homelab/authentik.png
     timeout: 60000
     serverInstructions: "Read-only Authentik applications."
 
   sandbox:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/sandbox/
-    iconPath: /images/homelab/homelab_logo.png
+    iconPath: /images/homelab/homelab.png
     timeout: 60000
     serverInstructions: "Run short isolated Python snippets locally with a 1-30s timeout and clean environment."
 
   dashboard:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/dashboard/
-    iconPath: /images/homelab/homelab_logo.png
+    iconPath: /images/homelab/homelab.png
     timeout: 60000
     requiresOAuth: true
     oauth:
@@ -112,7 +112,7 @@ mcpServers:
   dockhand:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/dockhand/
-    iconPath: /images/homelab/dockhand_logo.png
+    iconPath: /images/homelab/dockhand.png
     timeout: 60000
     serverInstructions: "Read-only Dockhand container and compose stack status."
 
@@ -135,7 +135,7 @@ mcpServers:
   nextcloud:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/nextcloud/
-    iconPath: /images/homelab/nextcloud_logo.png
+    iconPath: /images/homelab/nextcloud.png
     timeout: 60000
     customUserVars:
       NEXTCLOUD_USERNAME:

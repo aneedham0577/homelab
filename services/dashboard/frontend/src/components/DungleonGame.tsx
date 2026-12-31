@@ -48,15 +48,10 @@ import {
     ContentCopy as CopyIcon,
     Add as AddIcon
 } from '@mui/icons-material';
-import plusBadge from '../assets/dungleon_characters/plus.png';
-
-const dungleonCharacterUrls = import.meta.glob(
-    '../assets/dungleon_characters/*.png',
-    { eager: true, query: '?url', import: 'default' }
-) as Record<string, string>;
+const plusBadge = '/puzzle-resources/dungleon_characters/plus.png';
 
 const getDungleonCharacterUrl = (name: string) =>
-    dungleonCharacterUrls[`../assets/dungleon_characters/${name}.png`] ?? '';
+    `/puzzle-resources/dungleon_characters/${name}.png`;
 import GameSettingsDialog, { FieldDefinition, DialogConfig } from './GameSettingsDialog';
 import { DungleonResultState, GameStatus } from '../types/api';
 import { resultsCardContentSx, resultsCardSx, resultsColumnSx, resultsScrollBodySx } from './puzzleResultsSx';

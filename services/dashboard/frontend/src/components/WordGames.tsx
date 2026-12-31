@@ -38,14 +38,14 @@ import HangmanGame from './HangmanGame';
 import DungleonGame from './DungleonGame';
 import PoopleGame from './PoopleGame';
 import GameHelpModal from './GameHelpModal';
-import letterBoxedIcon from '../assets/letter_boxed_icon.svg';
-import spellingBeeIcon from '../assets/spelling_bee_icon.svg';
-import wordleIcon from '../assets/wordle_icon.svg';
-import mastermindIcon from '../assets/mastermind_icon.svg';
-import hangmanIcon from '../assets/hangman_icon.svg';
-import dungleonIcon from '../assets/dungleon_icon.png';
-import poopleIcon from '../assets/poople_icon.svg';
-import puzzleIcon from '../assets/puzzle_icon.svg';
+const letterBoxedIcon = '/puzzle-resources/letter_boxed_icon.svg';
+const spellingBeeIcon = '/puzzle-resources/spelling_bee_icon.svg';
+const wordleIcon = '/puzzle-resources/wordle_icon.svg';
+const mastermindIcon = '/puzzle-resources/mastermind_icon.svg';
+const hangmanIcon = '/puzzle-resources/hangman_icon.svg';
+const dungleonIcon = '/puzzle-resources/dungleon_icon.svg';
+const poopleIcon = '/puzzle-resources/poople_icon.svg';
+const puzzleIcon = '/puzzle-resources/puzzle_icon.svg';
 import {
     LetterBoxedResultState,
     SpellingBeeResultState,

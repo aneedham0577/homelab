@@ -13,6 +13,7 @@ services:
       - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro
       - ${PROJECT_ROOT}/volumes/secrets:/app/secrets:ro
       - ${PROJECT_ROOT}/.env:/app/homelab.env:ro
+      - ${PROJECT_ROOT}/assets/logos:/app/logos:ro
     networks:
       - homelab-net
     extra_hosts:
