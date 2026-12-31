@@ -20,6 +20,7 @@ from mcp_hub.servers import (
     nextcloud,
     pihole,
     sandbox,
+    spotify,
 )
 from mcp_hub.servers.dashboard import build_dashboard_app
 
@@ -40,6 +41,7 @@ SERVICES = {
     "canvas": canvas.mcp.http_app(path="/"),
     "nextcloud": nextcloud.mcp.http_app(path="/"),
     "finance": finance.mcp.http_app(path="/"),
+    "spotify": spotify.mcp.http_app(path="/"),
 }
 
 dashboard_app = build_dashboard_app()

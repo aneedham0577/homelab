@@ -18,6 +18,7 @@ services:
         export OPENID_SESSION_SECRET="$$(printf '%s:session' "$$SECRET" | sha256sum | cut -d' ' -f1)";
         if [ -f /run/secrets/github_oauth_client_secret ]; then export GITHUB_OAUTH_CLIENT_SECRET="$$(cat /run/secrets/github_oauth_client_secret)"; fi;
         if [ -f /run/secrets/google_oauth_client_secret ]; then export GOOGLE_OAUTH_CLIENT_SECRET="$$(cat /run/secrets/google_oauth_client_secret)"; fi;
+        if [ -f /run/secrets/spotify_oauth_client_secret ]; then export SPOTIFY_OAUTH_CLIENT_SECRET="$$(cat /run/secrets/spotify_oauth_client_secret)"; fi;
         exec npm run backend
     environment:
       HOST: 0.0.0.0
@@ -39,6 +40,7 @@ services:
       OPENID_BUTTON_LABEL: "Login with Authentik"
       GITHUB_OAUTH_CLIENT_ID: ${GITHUB_OAUTH_CLIENT_ID:-}
       GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      SPOTIFY_OAUTH_CLIENT_ID: ${SPOTIFY_OAUTH_CLIENT_ID:-}
       GOOGLE_KEY: user_provided
       OPENAI_API_KEY: user_provided
       ANTHROPIC_API_KEY: user_provided
@@ -46,6 +48,7 @@ services:
       - librechat_oidc_secret
       - github_oauth_client_secret
       - google_oauth_client_secret
+      - spotify_oauth_client_secret
     extra_hosts:
       - "${AUTHENTIK_SERVICE_NAME}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
       - "${DASHBOARD_SERVICE_NAME:-dashboard}.${HOMELAB_HOSTNAME}:${TRAEFIK_IP_ADDRESS}"
@@ -99,3 +102,5 @@ secrets:
     file: ${PROJECT_ROOT}/volumes/secrets/github_oauth_client_secret
   google_oauth_client_secret:
     file: ${PROJECT_ROOT}/volumes/secrets/google_oauth_client_secret
+  spotify_oauth_client_secret:
+    file: ${PROJECT_ROOT}/volumes/secrets/spotify_oauth_client_secret

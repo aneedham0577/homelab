@@ -176,3 +176,16 @@ mcpServers:
       token_url: "https://oauth2.googleapis.com/token"
       scope: "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose"
     serverInstructions: "Official Gmail MCP server (read-only + drafts)."
+
+  spotify:
+    type: streamable-http
+    url: http://mcp-hub:8080/mcp/spotify/
+    timeout: 60000
+    requiresOAuth: true
+    oauth:
+      client_id: "${SPOTIFY_OAUTH_CLIENT_ID}"
+      client_secret: "${SPOTIFY_OAUTH_CLIENT_SECRET}"
+      authorization_url: "https://accounts.spotify.com/authorize"
+      token_url: "https://accounts.spotify.com/api/token"
+      scope: "user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-modify-private"
+    serverInstructions: "Spotify currently playing track and playlists (per-user OAuth)."
