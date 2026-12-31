@@ -25,7 +25,8 @@ async def spotify_currently_playing() -> dict:
         resp = await client.get("https://api.spotify.com/v1/me/player/currently-playing", headers=headers)
         if resp.status_code == 204:
             return {"playing": False}
-        resp.raise_for_status()
+        if resp.status_code >= 400:
+            return {"status": resp.status_code, "error": resp.text}
         data = resp.json()
         item = data.get("item") or {}
         return {
@@ -48,7 +49,8 @@ async def spotify_list_playlists(limit: int = 20) -> list | dict:
             params={"limit": min(max(limit, 1), 50)},
             headers=headers,
         )
-        resp.raise_for_status()
+        if resp.status_code >= 400:
+            return {"status": resp.status_code, "error": resp.text}
         return [
             {"id": p.get("id"), "name": p.get("name"), "tracks": (p.get("tracks") or {}).get("total")}
             for p in resp.json().get("items") or []
