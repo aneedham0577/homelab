@@ -4,18 +4,22 @@ Unified Python (`FastMCP`) service exposing one Streamable HTTP MCP endpoint per
 
 ## Endpoints
 
-| Endpoint | Tools | Access | Required Env Var(s) |
+| Endpoint | Tools | Access | Config / Secret |
 | :--- | :--- | :--- | :--- |
-| `/mcp/gatus/` | `gatus_statuses` | Read-only | `GATUS_URL` (default `http://gatus:8080`) |
-| `/mcp/pihole/` | `pihole_summary` | Read-only | `PIHOLE_URL`, `PIHOLE_API_TOKEN` |
-| `/mcp/gotify/` | `gotify_send_alert`, `gotify_recent_messages` | Read + Send Alert | `GOTIFY_URL`, `GOTIFY_APP_TOKEN`, `GOTIFY_CLIENT_TOKEN` |
-| `/mcp/immich/` | `immich_server_stats` | Read-only | `IMMICH_URL`, `IMMICH_API_KEY` |
-| `/mcp/headscale/` | `headscale_list_nodes` | Read-only | `HEADSCALE_URL`, `HEADSCALE_API_KEY` |
+| `/mcp/gatus/` | `gatus_statuses`, `gatus_unhealthy_endpoints` | Read-only | `GATUS_URL` (default `http://gatus:8080`) |
+| `/mcp/pihole/` | `pihole_summary`, `pihole_top_blocked`, `pihole_top_clients`, `pihole_blocking_status` | Read-only | `PIHOLE_URL`, `PIHOLE_API_TOKEN` |
+| `/mcp/gotify/` | `gotify_send_alert`, `gotify_recent_messages`, `gotify_list_apps` | Read + Send Alert | `GOTIFY_URL`, `GOTIFY_APP_TOKEN`, `GOTIFY_CLIENT_TOKEN` |
+| `/mcp/immich/` | `immich_server_stats`, `immich_search_smart`, `immich_list_albums`, `immich_list_people` | Read-only | `IMMICH_URL`, `IMMICH_API_KEY` |
+| `/mcp/headscale/` | `headscale_list_nodes`, `headscale_list_routes` | Read-only | `volumes/secrets/headscale_api_key` (auto-created by `setup.py`) |
 | `/mcp/authentik/` | `authentik_list_applications` | Read-only | `AUTHENTIK_URL`, `AUTHENTIK_API_TOKEN` |
 | `/mcp/sandbox/` | `run_python` | Isolated subprocess | None |
-| `/mcp/dashboard/` | Auto-generated from `http://dashboard:5000/api/docs.json` | RBAC via Bearer token | Authentik Bearer token passthrough |
+| `/mcp/dashboard/` | Auto-generated from `http://dashboard:5000/api/docs.json` (`x-mcp-exclude: true` omitted) | RBAC via Bearer token | Authentik OAuth Bearer passthrough |
 
 Health check: `GET /health` → `{"status": "ok"}`.
+
+## External App & OAuth Setup
+
+See [docs/integrations/README.md](docs/integrations/README.md) for per-app setup guides (GitHub, Google Workspace, Microsoft Graph, Slack, Spotify, Canvas, Plaid). Run `./setup.py --service mcp-hub` to interactively configure any optional Client IDs and secrets.
 
 ## Notes
 

@@ -46,6 +46,29 @@ async def gatus_statuses() -> list | dict:
         return resp.json()
 
 
+@gatus_mcp.tool()
+async def gatus_unhealthy_endpoints() -> list | dict:
+    """Return only failing or degraded endpoints from Gatus (read-only)."""
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(f"{settings.gatus_url.rstrip('/')}/api/v1/endpoints/statuses")
+        resp.raise_for_status()
+        data = resp.json()
+    unhealthy = []
+    for ep in data if isinstance(data, list) else []:
+        results = ep.get("results") or []
+        latest = results[-1] if results else None
+        if latest is None or not latest.get("success", False):
+            unhealthy.append(
+                {
+                    "name": ep.get("name"),
+                    "group": ep.get("group"),
+                    "status": latest.get("status") if latest else None,
+                    "errors": latest.get("errors") if latest else ["no results"],
+                }
+            )
+    return unhealthy
+
+
 # --- Pi-hole ---
 
 
@@ -59,6 +82,48 @@ async def pihole_summary() -> dict:
         resp = await client.get(
             f"{settings.pihole_url.rstrip('/')}/api/stats/summary",
             headers=headers,
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+def _pihole_headers() -> dict[str, str]:
+    return {"sid": settings.pihole_api_token} if settings.pihole_api_token else {}
+
+
+@pihole_mcp.tool()
+async def pihole_top_blocked(count: int = 10) -> dict:
+    """Fetch top blocked domains from Pi-hole (read-only)."""
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{settings.pihole_url.rstrip('/')}/api/stats/top_domains",
+            params={"blocked": "true", "count": min(max(count, 1), 50)},
+            headers=_pihole_headers(),
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+@pihole_mcp.tool()
+async def pihole_top_clients(count: int = 10) -> dict:
+    """Fetch top DNS clients from Pi-hole (read-only)."""
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{settings.pihole_url.rstrip('/')}/api/stats/top_clients",
+            params={"count": min(max(count, 1), 50)},
+            headers=_pihole_headers(),
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+@pihole_mcp.tool()
+async def pihole_blocking_status() -> dict:
+    """Check whether Pi-hole ad blocking is currently enabled (read-only)."""
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{settings.pihole_url.rstrip('/')}/api/dns/blocking",
+            headers=_pihole_headers(),
         )
         resp.raise_for_status()
         return resp.json()
@@ -97,6 +162,20 @@ async def gotify_recent_messages(limit: int = 10) -> dict:
         return resp.json()
 
 
+@gotify_mcp.tool()
+async def gotify_list_apps() -> list | dict:
+    """List configured Gotify notification applications (read-only)."""
+    if not settings.gotify_client_token:
+        return {"error": "GOTIFY_CLIENT_TOKEN is not configured."}
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{settings.gotify_url.rstrip('/')}/application",
+            headers={"X-Gotify-Key": settings.gotify_client_token},
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
 # --- Immich ---
 
 
@@ -108,6 +187,49 @@ async def immich_server_stats() -> dict:
     async with httpx.AsyncClient(timeout=10.0) as client:
         resp = await client.get(
             f"{settings.immich_url.rstrip('/')}/api/server/statistics",
+            headers={"x-api-key": settings.immich_api_key},
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+@immich_mcp.tool()
+async def immich_search_smart(query: str, limit: int = 10) -> dict:
+    """Semantic CLIP image search in Immich (read-only, e.g. 'dog in the snow')."""
+    if not settings.immich_api_key:
+        return {"error": "IMMICH_API_KEY is not configured."}
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        resp = await client.post(
+            f"{settings.immich_url.rstrip('/')}/api/search/smart",
+            headers={"x-api-key": settings.immich_api_key},
+            json={"query": query, "size": min(max(limit, 1), 50)},
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+@immich_mcp.tool()
+async def immich_list_albums() -> list | dict:
+    """List albums in Immich (read-only)."""
+    if not settings.immich_api_key:
+        return {"error": "IMMICH_API_KEY is not configured."}
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{settings.immich_url.rstrip('/')}/api/albums",
+            headers={"x-api-key": settings.immich_api_key},
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+@immich_mcp.tool()
+async def immich_list_people() -> dict:
+    """List recognized people/faces in Immich (read-only)."""
+    if not settings.immich_api_key:
+        return {"error": "IMMICH_API_KEY is not configured."}
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{settings.immich_url.rstrip('/')}/api/people",
             headers={"x-api-key": settings.immich_api_key},
         )
         resp.raise_for_status()
@@ -131,6 +253,26 @@ async def headscale_list_nodes() -> dict:
     async with httpx.AsyncClient(timeout=10.0) as client:
         resp = await client.get(
             f"{settings.headscale_url.rstrip('/')}/api/v1/node",
+            headers={"Authorization": f"Bearer {api_key}"},
+        )
+        resp.raise_for_status()
+        return resp.json()
+
+
+@headscale_mcp.tool()
+async def headscale_list_routes() -> dict:
+    """List Headscale subnet routes and exit nodes (read-only)."""
+    from pathlib import Path
+
+    api_key = settings.headscale_api_key
+    secret_path = Path("/run/secrets/headscale_api_key")
+    if not api_key and secret_path.exists():
+        api_key = secret_path.read_text().strip()
+    if not api_key:
+        return {"error": "HEADSCALE_API_KEY is not configured."}
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        resp = await client.get(
+            f"{settings.headscale_url.rstrip('/')}/api/v1/routes",
             headers={"Authorization": f"Bearer {api_key}"},
         )
         resp.raise_for_status()
