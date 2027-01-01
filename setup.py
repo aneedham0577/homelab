@@ -711,7 +711,7 @@ def run_restore(snapshot: str = "latest") -> None:
     ok("Restore complete.")
 
 
-def run_restart() -> None:
+def run_restart(target_services: list[str] | None = None) -> None:
     from setup.utils import compose_up, load_env, load_secrets, wait_for_containers
     import subprocess
 
@@ -724,6 +724,16 @@ def run_restart() -> None:
     env = load_env(".env")
     load_secrets()
     os.environ.setdefault("PROJECT_ROOT", os.getcwd())
+
+    if target_services:
+        section(f"Restarting {', '.join(target_services)}…", emoji="🐳")
+        subprocess.run(
+            ["docker", "compose", "up", "-d", "--force-recreate", *target_services],
+            check=True,
+        )
+        wait_for_containers(timeout=120)
+        ok("Restart complete.")
+        return
 
     section("Stopping containers…", emoji="🐳")
     subprocess.run(["docker", "compose", "down", "--remove-orphans"], check=True)
@@ -747,7 +757,7 @@ def main() -> None:
     elif args.command == "reset":
         do_reset()
     elif args.command == "restart":
-        run_restart()
+        run_restart(target_services=args.service)
     else:
         print(f"Unknown command: {args.command}")
         sys.exit(1)

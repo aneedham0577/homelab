@@ -18,4 +18,5 @@ include:
   - ./services/ddclient/compose.yaml
   - ./services/librechat/compose.yaml
   - ./services/mcp-hub/compose.yaml
+  - ./services/searxng/compose.yaml
   - ./services/headscale/compose.yaml

@@ -291,6 +291,26 @@ router.get('/gatus/summary', requireAuth(), (req: Request, res: Response) =>
 
 /**
  * @openapi
+ * /api/gatus/statuses:
+ *   get:
+ *     summary: Full Gatus endpoint health statuses (read-only)
+ *     tags: [System]
+ *     security:
+ *       - cookieAuth: []
+ *     responses:
+ *       200:
+ *         description: List of Gatus endpoint statuses
+ *       401:
+ *         description: Unauthorized
+ *       502:
+ *         description: Gatus unreachable
+ */
+router.get('/gatus/statuses', requireAuth(), (req: Request, res: Response) =>
+    systemController.getGatusStatuses(req, res)
+);
+
+/**
+ * @openapi
  * /api/packages/sync:
  *   post:
  *     summary: Sync pacman package databases on the host

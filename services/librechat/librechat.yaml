@@ -15,6 +15,10 @@ endpoints:
       titleConvo: true
       modelDisplayLabel: "OpenRouter"
 
+webSearch:
+  searchProvider: "searxng"
+  searxngInstanceUrl: "${SEARXNG_INSTANCE_URL}"
+
 mcpSettings:
   allowedDomains:
     - "http://mcp-hub:8080"
@@ -34,32 +38,17 @@ actions:
     - "auth.home.aneedham.com:443"
 
 mcpServers:
-  gatus:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/gatus/
-    iconPath: /images/homelab/gatus.png
-    timeout: 60000
-    requiresOAuth: true
-    oauth:
-      client_id: "librechat"
-      client_secret: "${OPENID_CLIENT_SECRET}"
-      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
-      token_url: "https://auth.home.aneedham.com/application/o/token/"
-      scope: "openid profile email"
-    serverInstructions: "Read-only Gatus endpoint health statuses."
-
   pihole:
     type: streamable-http
     url: http://mcp-hub:8080/mcp/pihole/
     iconPath: /images/homelab/pihole.png
     timeout: 60000
-    requiresOAuth: true
-    oauth:
-      client_id: "librechat"
-      client_secret: "${OPENID_CLIENT_SECRET}"
-      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
-      token_url: "https://auth.home.aneedham.com/application/o/token/"
-      scope: "openid profile email"
+    customUserVars:
+      PIHOLE_ADMIN_PASSWORD:
+        title: "Pi-hole Admin Password"
+        description: "Same password used to sign in to the Pi-hole web UI."
+    headers:
+      X-Pihole-Admin-Password: "{{PIHOLE_ADMIN_PASSWORD}}"
     serverInstructions: "Read-only Pi-hole DNS summary statistics."
 
   gotify:
@@ -108,38 +97,11 @@ mcpServers:
       X-Immich-Api-Key: "{{IMMICH_API_KEY}}"
     serverInstructions: "Read-only Immich photo/video library statistics and semantic search."
 
-  headscale:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/headscale/
-    iconPath: /images/homelab/headscale.png
-    timeout: 60000
-    requiresOAuth: true
-    oauth:
-      client_id: "librechat"
-      client_secret: "${OPENID_CLIENT_SECRET}"
-      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
-      token_url: "https://auth.home.aneedham.com/application/o/token/"
-      scope: "openid profile email"
-    serverInstructions: "Read-only Headscale tailnet nodes and status."
-
-  authentik:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/authentik/
-    iconPath: /images/homelab/authentik.png
-    timeout: 60000
-    requiresOAuth: true
-    oauth:
-      client_id: "librechat"
-      client_secret: "${OPENID_CLIENT_SECRET}"
-      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
-      token_url: "https://auth.home.aneedham.com/application/o/token/"
-      scope: "openid profile email goauthentik.io/api"
-    serverInstructions: "Read-only Authentik applications."
-
   sandbox:
+    title: "Python Sandbox"
     type: streamable-http
     url: http://mcp-hub:8080/mcp/sandbox/
-    iconPath: /images/homelab/homelab.png
+    iconPath: /images/homelab/python.png
     timeout: 60000
     serverInstructions: "Run short isolated Python snippets locally with a 1-30s timeout and clean environment."
 
@@ -209,17 +171,14 @@ mcpServers:
     url: http://mcp-hub:8080/mcp/finance/
     iconPath: /images/homelab/plaid.png
     timeout: 60000
-    customUserVars:
-      PLAID_WELLS_FARGO_TOKEN:
-        title: "Plaid Wells Fargo Access Token"
-        description: "Your personal Plaid access_token for Wells Fargo."
-      PLAID_VANGUARD_TOKEN:
-        title: "Plaid Vanguard Access Token"
-        description: "Your personal Plaid access_token for Vanguard."
-    headers:
-      X-Plaid-Wells-Fargo-Token: "{{PLAID_WELLS_FARGO_TOKEN}}"
-      X-Plaid-Vanguard-Token: "{{PLAID_VANGUARD_TOKEN}}"
-    serverInstructions: "Read-only Wells Fargo balances and Vanguard investment holdings via Plaid."
+    requiresOAuth: true
+    oauth:
+      client_id: "librechat"
+      client_secret: "${OPENID_CLIENT_SECRET}"
+      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
+      token_url: "https://auth.home.aneedham.com/application/o/token/"
+      scope: "openid profile email"
+    serverInstructions: "Read-only Plaid balances, investment holdings, transactions, and spending summaries for the signed-in user."
 
   gmail:
     type: streamable-http
@@ -247,19 +206,6 @@ mcpServers:
       token_url: "https://accounts.spotify.com/api/token"
       scope: "user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-modify-private"
     serverInstructions: "Spotify currently playing track and playlists (per-user OAuth)."
-
-  image-gen:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/image-gen/
-    iconPath: /images/homelab/homelab.png
-    timeout: 60000
-    customUserVars:
-      OPENROUTER_API_KEY:
-        title: "OpenRouter API Key"
-        description: "Your personal OpenRouter API key for image generation."
-    headers:
-      X-OpenRouter-Api-Key: "{{OPENROUTER_API_KEY}}"
-    serverInstructions: "Generate images via OpenRouter using the user's personal API key."
 
   google-maps:
     type: streamable-http

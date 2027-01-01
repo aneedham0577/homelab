@@ -272,6 +272,17 @@ class SystemController {
         }
     }
 
+    /** Full Gatus endpoint statuses list (read-only). */
+    async getGatusStatuses(req: Request, res: Response) {
+        try {
+            const statuses = await this.gatusService.getStatuses();
+            return sendSuccess(res, statuses);
+        } catch (error: unknown) {
+            console.error('Gatus statuses error:', error);
+            return sendError(res, 502, 'Failed to retrieve Gatus statuses', getErrorMessage(error));
+        }
+    }
+
     // Get RustDesk configuration (relay host and public key)
     async getRustDeskConfig(req: Request, res: Response) {
         try {

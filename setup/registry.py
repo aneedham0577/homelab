@@ -24,6 +24,7 @@ def get_services() -> list[Service]:
     from services.restic.setup import service as restic
     from services.rustdesk.setup import service as rustdesk
     from services.samba.setup import service as samba
+    from services.searxng.setup import service as searxng
     from services.stalwart.setup import service as stalwart
     from services.traefik.setup import service as traefik
     from services.unbound.setup import service as unbound
@@ -50,6 +51,7 @@ def get_services() -> list[Service]:
         vaultwarden,
         rustdesk,
         ddclient,
+        searxng,
         mcp_hub,
         librechat,
     ]

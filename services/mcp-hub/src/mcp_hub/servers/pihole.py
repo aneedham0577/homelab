@@ -13,6 +13,14 @@ _cached_sid_expires: float = 0.0
 
 
 def _read_password() -> str:
+    from fastmcp.server.dependencies import get_http_headers
+
+    try:
+        user_pw = (get_http_headers(include_all=True).get("x-pihole-admin-password") or "").strip()
+        if user_pw:
+            return user_pw
+    except Exception:
+        pass
     p = Path("/run/secrets/pihole_admin_password")
     if p.exists():
         return p.read_text().strip()

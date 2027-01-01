@@ -41,5 +41,10 @@ class Settings(BaseSettings):
     github_token: str = ""
     github_default_owner: str = ""
 
+    traefik_url: str = "http://traefik:8080"
+    searxng_url: str = "http://searxng:8080"
+    restic_repo: str = ""
+    restic_password: str = ""
+
 
 settings = Settings()

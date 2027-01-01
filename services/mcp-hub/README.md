@@ -17,7 +17,7 @@ Unified Python (`FastMCP`) service exposing one Streamable HTTP MCP endpoint per
 | `/mcp/dockhand/` | `dockhand_list_containers`, `dockhand_list_stacks` | Read-only | `DOCKHAND_URL`, `DOCKHAND_API_TOKEN` (user var from `/profile`) |
 | `/mcp/canvas/` | `canvas_list_courses`, `canvas_list_assignments`, `canvas_list_files`, `canvas_extract_pdf_text` | Read-only | `CANVAS_BASE_URL`, `CANVAS_ACCESS_TOKEN` |
 | `/mcp/nextcloud/` | `nextcloud_list_files`, `nextcloud_search_files`, `nextcloud_read_file` | Read-only | `NEXTCLOUD_URL`, `NEXTCLOUD_USERNAME`, `NEXTCLOUD_APP_PASSWORD` |
-| `/mcp/finance/` | `finance_get_balances`, `finance_get_vanguard_holdings` | Read-only | `PLAID_CLIENT_ID`, `volumes/secrets/plaid_secret`, Plaid user vars |
+| `/mcp/finance/` | `finance_get_overview`, `finance_get_transactions`, `finance_get_spending_summary` | Read-only | `PLAID_CLIENT_ID`, `volumes/secrets/plaid_secret`, Plaid user vars |
 
 Health check: `GET /health` → `{"status": "ok"}`.
 

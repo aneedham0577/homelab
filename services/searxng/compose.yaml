@@ -1,0 +1,37 @@
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      SEARXNG_BASE_URL: http://searxng:8080/
+      SEARXNG_CONTACT_URL: mailto:${LETSENCRYPT_EMAIL:-admin@example.com}
+    volumes:
+      - ${PROJECT_ROOT}/services/searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - ${PROJECT_ROOT}/services/searxng/volumes/cache:/var/cache/searxng
+    secrets:
+      - searxng_secret
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        export SEARXNG_SECRET="$$(cat /run/secrets/searxng_secret)"
+        exec /usr/local/searxng/entrypoint.sh
+    networks:
+      - homelab-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  homelab-net:
+    external: true
+    name: homelab-net
+
+secrets:
+  searxng_secret:
+    file: ${PROJECT_ROOT}/volumes/secrets/searxng_secret

@@ -1,5 +1,6 @@
 // src/components/Profile.jsx
 import React, { useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import {
     Container,
     Paper,
@@ -31,7 +32,8 @@ import {
     Edit as EditIcon,
     Shield as AdminIcon,
     Cloud as SSOIcon,
-    Computer as LocalIcon
+    Computer as LocalIcon,
+    AccountBalance as BankIcon
 } from '@mui/icons-material';
 import PageHeader from './PageHeader';
 import { useAuth } from '../contexts/useAuth';
@@ -435,6 +437,29 @@ const Profile = () => {
                         </CardContent>
                     </Card>
                 )}
+                {/* Connected Financial Accounts (Plaid) */}
+                <Card variant="outlined" sx={{ mt: 2 }}>
+                    <CardContent>
+                        <Typography variant="h6" sx={{ mb: 2, fontWeight: 600 }}>Connected Accounts</Typography>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Box>
+                                <Typography variant="body2" color="text.secondary">Plaid (Finance MCP)</Typography>
+                                <Typography variant="body1" sx={{ fontWeight: 500 }}>
+                                    Manage linked banks and brokerages
+                                </Typography>
+                            </Box>
+                            <Button
+                                component={RouterLink}
+                                to="/plaid"
+                                variant="outlined"
+                                size="small"
+                                startIcon={<BankIcon />}
+                            >
+                                Manage
+                            </Button>
+                        </Box>
+                    </CardContent>
+                </Card>
             </Paper>
 
             {/* Modals */}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
     Alert,
     Box,
@@ -6,11 +6,15 @@ import {
     Card,
     CardContent,
     CircularProgress,
+    Divider,
+    IconButton,
+    List,
+    ListItem,
+    ListItemText,
     Stack,
-    TextField,
     Typography,
 } from '@mui/material';
-import { ContentCopy as CopyIcon, AccountBalance as BankIcon } from '@mui/icons-material';
+import { AccountBalance as BankIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { tryApiCall } from '../utils/api';
 
 declare global {
@@ -23,6 +27,12 @@ declare global {
             }) => { open: () => void };
         };
     }
+}
+
+interface PlaidItem {
+    item_id: string;
+    institution: string;
+    added_at: string;
 }
 
 function loadPlaidScript(): Promise<void> {
@@ -39,15 +49,28 @@ function loadPlaidScript(): Promise<void> {
 
 const PlaidPage: React.FC = () => {
     const [loading, setLoading] = useState(false);
+    const [itemsLoading, setItemsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [result, setResult] = useState<{ institution: string; accessToken: string } | null>(null);
-    const [copied, setCopied] = useState(false);
+    const [success, setSuccess] = useState<string | null>(null);
+    const [items, setItems] = useState<PlaidItem[]>([]);
+
+    const loadItems = useCallback(async () => {
+        setItemsLoading(true);
+        const res = await tryApiCall<{ items: PlaidItem[] }>('/plaid/items');
+        if (res.data?.items) {
+            setItems(res.data.items);
+        }
+        setItemsLoading(false);
+    }, []);
+
+    useEffect(() => {
+        void loadItems();
+    }, [loadItems]);
 
     const handleConnect = async () => {
         setLoading(true);
         setError(null);
-        setResult(null);
-        setCopied(false);
+        setSuccess(null);
         try {
             await loadPlaidScript();
             const tokenRes = await tryApiCall<{ link_token: string }>('/plaid/link-token', { method: 'POST' });
@@ -58,15 +81,14 @@ const PlaidPage: React.FC = () => {
             const handler = window.Plaid.create({
                 token: linkToken,
                 onSuccess: async (publicToken, metadata) => {
-                    const exRes = await tryApiCall<{ access_token: string }>('/plaid/exchange', {
+                    const institution = metadata.institution?.name || 'Linked Account';
+                    const exRes = await tryApiCall<{ item_id?: string }>('/plaid/exchange', {
                         method: 'POST',
-                        data: { public_token: publicToken },
+                        data: { public_token: publicToken, institution },
                     });
-                    if (exRes.data?.access_token) {
-                        setResult({
-                            institution: metadata.institution?.name || 'Connected account',
-                            accessToken: exRes.data.access_token,
-                        });
+                    if (exRes.data?.item_id) {
+                        setSuccess(`Connected ${institution}. It is now available in LibreChat's finance MCP server.`);
+                        await loadItems();
                     } else {
                         setError(exRes.error || 'Failed to exchange public_token.');
                     }
@@ -86,10 +108,18 @@ const PlaidPage: React.FC = () => {
         }
     };
 
-    const handleCopy = async () => {
-        if (!result) return;
-        await navigator.clipboard.writeText(result.accessToken);
-        setCopied(true);
+    const handleDisconnect = async (item: PlaidItem) => {
+        setError(null);
+        setSuccess(null);
+        const res = await tryApiCall<{ removed?: string }>(`/plaid/items/${encodeURIComponent(item.item_id)}`, {
+            method: 'DELETE',
+        });
+        if (res.error) {
+            setError(res.error);
+        } else {
+            setSuccess(`Disconnected ${item.institution}.`);
+            await loadItems();
+        }
     };
 
     return (
@@ -99,11 +129,11 @@ const PlaidPage: React.FC = () => {
                     <Stack spacing={2}>
                         <Stack direction="row" spacing={1} alignItems="center">
                             <BankIcon color="primary" />
-                            <Typography variant="h5">Plaid Link</Typography>
+                            <Typography variant="h5">Linked Financial Accounts (Plaid)</Typography>
                         </Stack>
                         <Typography variant="body2" color="text.secondary">
-                            Connect your Wells Fargo or Vanguard account via Plaid to generate a personal read-only
-                            access token for LibreChat&apos;s <code>finance</code> MCP server.
+                            Connect any bank or brokerage account via Plaid. Linked accounts are stored per user and
+                            automatically available to LibreChat&apos;s <code>finance</code> MCP server.
                         </Typography>
                         <Button
                             variant="contained"
@@ -114,22 +144,37 @@ const PlaidPage: React.FC = () => {
                             {loading ? 'Connecting…' : 'Connect Bank / Brokerage'}
                         </Button>
                         {error && <Alert severity="error">{error}</Alert>}
-                        {result && (
-                            <Stack spacing={1.5}>
-                                <Alert severity="success">
-                                    Connected <strong>{result.institution}</strong>. Copy this token into LibreChat&apos;s{' '}
-                                    <code>finance</code> MCP settings.
-                                </Alert>
-                                <TextField
-                                    label="Plaid Access Token"
-                                    value={result.accessToken}
-                                    fullWidth
-                                    InputProps={{ readOnly: true }}
-                                />
-                                <Button variant="outlined" startIcon={<CopyIcon />} onClick={handleCopy}>
-                                    {copied ? 'Copied!' : 'Copy Access Token'}
-                                </Button>
-                            </Stack>
+                        {success && <Alert severity="success">{success}</Alert>}
+                        <Divider />
+                        <Typography variant="subtitle1">Your Linked Accounts</Typography>
+                        {itemsLoading ? (
+                            <CircularProgress size={20} />
+                        ) : items.length === 0 ? (
+                            <Typography variant="body2" color="text.secondary">
+                                No accounts linked yet.
+                            </Typography>
+                        ) : (
+                            <List disablePadding>
+                                {items.map((item) => (
+                                    <ListItem
+                                        key={item.item_id}
+                                        secondaryAction={
+                                            <IconButton
+                                                edge="end"
+                                                aria-label={`Disconnect ${item.institution}`}
+                                                onClick={() => void handleDisconnect(item)}
+                                            >
+                                                <DeleteIcon />
+                                            </IconButton>
+                                        }
+                                    >
+                                        <ListItemText
+                                            primary={item.institution}
+                                            secondary={`Added ${new Date(item.added_at).toLocaleDateString()}`}
+                                        />
+                                    </ListItem>
+                                ))}
+                            </List>
                         )}
                     </Stack>
                 </CardContent>

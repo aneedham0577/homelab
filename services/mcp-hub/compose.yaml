@@ -18,8 +18,8 @@ services:
     volumes:
       - ${PROJECT_ROOT}/volumes/certificates/homelab-ca.crt:/etc/ssl/certs/homelab-ca.crt:ro
       - ${PROJECT_ROOT}/services/alerts/volumes/config/gotify_app_tokens.json:/run/gotify_app_tokens.json:ro
+      - ${PROJECT_ROOT}/services/dashboard/volumes/api-data/plaid_tokens.json:/run/plaid_tokens.json:ro
     secrets:
-      - headscale_api_key
       - plaid_secret
       - pihole_admin_password
     networks:
@@ -37,8 +37,6 @@ networks:
     name: homelab-net
 
 secrets:
-  headscale_api_key:
-    file: ${PROJECT_ROOT}/volumes/secrets/headscale_api_key
   plaid_secret:
     file: ${PROJECT_ROOT}/volumes/secrets/plaid_secret
   pihole_admin_password:

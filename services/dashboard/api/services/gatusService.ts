@@ -19,6 +19,17 @@ class GatusService {
         this.baseUrl = config.gatus.url.replace(/\/$/, '');
     }
 
+    async getStatuses(): Promise<unknown> {
+        const response = await fetch(`${this.baseUrl}/api/v1/endpoints/statuses`, {
+            signal: AbortSignal.timeout(8000),
+            headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) {
+            throw new Error(`Gatus responded ${response.status}`);
+        }
+        return response.json();
+    }
+
     async getSummary(): Promise<GatusSummary> {
         try {
             const response = await fetch(`${this.baseUrl}/api/v1/endpoints/statuses`, {

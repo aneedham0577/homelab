@@ -44,6 +44,8 @@ services:
       GOOGLE_KEY: user_provided
       OPENAI_API_KEY: user_provided
       ANTHROPIC_API_KEY: user_provided
+      SEARCH_PROVIDER: searxng
+      SEARXNG_INSTANCE_URL: http://searxng:8080
     secrets:
       - librechat_oidc_secret
       - github_oauth_client_secret
