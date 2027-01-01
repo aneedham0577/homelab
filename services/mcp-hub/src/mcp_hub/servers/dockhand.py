@@ -2,11 +2,12 @@ import httpx
 from fastmcp import FastMCP
 
 from mcp_hub.config import settings
+from mcp_hub.credentials import get_user_credentials
 
 mcp = FastMCP("dockhand")
 
 
-def _headers() -> dict[str, str]:
+async def _headers() -> dict[str, str]:
     from pathlib import Path
     from fastmcp.server.dependencies import get_http_headers
 
@@ -16,6 +17,9 @@ def _headers() -> dict[str, str]:
             return {"Authorization": f"Bearer {user_token}"}
     except Exception:
         pass
+    creds = await get_user_credentials()
+    if creds.get("dockhand_api_token"):
+        return {"Authorization": f"Bearer {creds['dockhand_api_token']}"}
     token = settings.dockhand_api_token
     p = Path("/run/secrets/dockhand_api_token")
     if not token and p.exists():
@@ -27,7 +31,7 @@ def _headers() -> dict[str, str]:
 async def dockhand_list_environments() -> list | dict:
     """List Dockhand environments (read-only)."""
     async with httpx.AsyncClient(timeout=10.0) as client:
-        resp = await client.get(f"{settings.dockhand_url.rstrip('/')}/api/environments", headers=_headers())
+        resp = await client.get(f"{settings.dockhand_url.rstrip('/')}/api/environments", headers=await _headers())
         resp.raise_for_status()
         return resp.json()
 
@@ -39,7 +43,7 @@ async def dockhand_list_containers(env: int = 1) -> list | dict:
         resp = await client.get(
             f"{settings.dockhand_url.rstrip('/')}/api/containers",
             params={"env": env},
-            headers=_headers(),
+            headers=await _headers(),
         )
         resp.raise_for_status()
         return resp.json()
@@ -52,7 +56,7 @@ async def dockhand_list_stacks(env: int = 1) -> list | dict:
         resp = await client.get(
             f"{settings.dockhand_url.rstrip('/')}/api/stacks",
             params={"env": env},
-            headers=_headers(),
+            headers=await _headers(),
         )
         resp.raise_for_status()
         return resp.json()

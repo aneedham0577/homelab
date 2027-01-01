@@ -5,6 +5,7 @@ import httpx
 from fastmcp import FastMCP
 
 from mcp_hub.config import settings
+from mcp_hub.credentials import get_user_credentials
 
 mcp = FastMCP("pihole")
 
@@ -12,7 +13,7 @@ _cached_sid: str = ""
 _cached_sid_expires: float = 0.0
 
 
-def _read_password() -> str:
+async def _read_password() -> str:
     from fastmcp.server.dependencies import get_http_headers
 
     try:
@@ -21,6 +22,9 @@ def _read_password() -> str:
             return user_pw
     except Exception:
         pass
+    creds = await get_user_credentials()
+    if creds.get("pihole_admin_password"):
+        return creds["pihole_admin_password"]
     p = Path("/run/secrets/pihole_admin_password")
     if p.exists():
         return p.read_text().strip()
@@ -31,7 +35,7 @@ async def _get_sid(client: httpx.AsyncClient, force_refresh: bool = False) -> st
     global _cached_sid, _cached_sid_expires
     if not force_refresh and _cached_sid and time.monotonic() < _cached_sid_expires:
         return _cached_sid
-    password = _read_password()
+    password = await _read_password()
     if not password:
         return ""
     resp = await client.post(
@@ -54,7 +58,7 @@ async def _get(path: str, params: dict | None = None) -> dict:
         sid = await _get_sid(client)
         headers = {"sid": sid} if sid else {}
         resp = await client.get(url, params=params, headers=headers)
-        if resp.status_code == 401 and _read_password():
+        if resp.status_code == 401 and await _read_password():
             sid = await _get_sid(client, force_refresh=True)
             headers = {"sid": sid} if sid else {}
             resp = await client.get(url, params=params, headers=headers)

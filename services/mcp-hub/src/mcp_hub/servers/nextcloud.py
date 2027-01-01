@@ -4,13 +4,14 @@ import httpx
 from fastmcp import FastMCP
 
 from mcp_hub.config import settings
+from mcp_hub.credentials import get_user_credentials
 
 mcp = FastMCP("nextcloud")
 
 _DAV_NS = {"d": "DAV:"}
 
 
-def _auth() -> tuple[str, str] | None:
+async def _auth() -> tuple[str, str] | None:
     from fastmcp.server.dependencies import get_http_headers
 
     try:
@@ -21,6 +22,11 @@ def _auth() -> tuple[str, str] | None:
             return (user, pw)
     except Exception:
         pass
+    creds = await get_user_credentials()
+    c_user = (creds.get("nextcloud_username") or "").strip()
+    c_pw = (creds.get("nextcloud_app_password") or "").strip()
+    if c_user and c_pw:
+        return (c_user, c_pw)
     if not settings.nextcloud_username or not settings.nextcloud_app_password:
         return None
     return (settings.nextcloud_username, settings.nextcloud_app_password)
@@ -33,7 +39,7 @@ def _dav_base(username: str) -> str:
 @mcp.tool()
 async def nextcloud_list_files(path: str = "") -> list | dict:
     """List files and folders at a path in Nextcloud via WebDAV (read-only)."""
-    auth = _auth()
+    auth = await _auth()
     if not auth:
         return {"error": "NEXTCLOUD_USERNAME and NEXTCLOUD_APP_PASSWORD are not configured."}
     clean = path.lstrip("/")
@@ -54,7 +60,7 @@ async def nextcloud_list_files(path: str = "") -> list | dict:
 @mcp.tool()
 async def nextcloud_search_files(query: str, max_results: int = 25) -> list | dict:
     """Search filenames in Nextcloud via WebDAV SEARCH (read-only)."""
-    auth = _auth()
+    auth = await _auth()
     if not auth:
         return {"error": "NEXTCLOUD_USERNAME and NEXTCLOUD_APP_PASSWORD are not configured."}
     body = f"""<?xml version="1.0" encoding="UTF-8"?>
@@ -89,7 +95,7 @@ async def nextcloud_search_files(query: str, max_results: int = 25) -> list | di
 @mcp.tool()
 async def nextcloud_read_file(path: str, max_chars: int = 8000) -> dict:
     """Read a text/markdown file (e.g. Obsidian note) from Nextcloud via WebDAV (read-only)."""
-    auth = _auth()
+    auth = await _auth()
     if not auth:
         return {"error": "NEXTCLOUD_USERNAME and NEXTCLOUD_APP_PASSWORD are not configured."}
     clean_path = path.lstrip("/")
@@ -132,7 +138,7 @@ def _parse_ics_summary(raw: str, comp_name: str) -> list[dict]:
 @mcp.tool()
 async def nextcloud_list_calendars() -> list[dict] | dict:
     """List calendars available for the user in Nextcloud via CalDAV (read-only)."""
-    auth = _auth()
+    auth = await _auth()
     if not auth:
         return {"error": "NEXTCLOUD_USERNAME and NEXTCLOUD_APP_PASSWORD are not configured."}
     url = f"{_caldav_base(auth[0])}/"
@@ -155,7 +161,7 @@ async def nextcloud_list_events(calendar: str = "personal", days_ahead: int = 14
     """List upcoming calendar events from Nextcloud via CalDAV (read-only)."""
     from datetime import datetime, timedelta, timezone
 
-    auth = _auth()
+    auth = await _auth()
     if not auth:
         return {"error": "NEXTCLOUD_USERNAME and NEXTCLOUD_APP_PASSWORD are not configured."}
     now = datetime.now(timezone.utc)
@@ -194,7 +200,7 @@ async def nextcloud_list_events(calendar: str = "personal", days_ahead: int = 14
 @mcp.tool()
 async def nextcloud_list_tasks(calendar: str = "personal") -> list[dict] | dict:
     """List tasks (VTODO items) from a Nextcloud CalDAV calendar (read-only)."""
-    auth = _auth()
+    auth = await _auth()
     if not auth:
         return {"error": "NEXTCLOUD_USERNAME and NEXTCLOUD_APP_PASSWORD are not configured."}
     body = """<?xml version="1.0" encoding="utf-8"?>

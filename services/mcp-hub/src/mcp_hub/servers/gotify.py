@@ -5,6 +5,7 @@ from fastmcp import FastMCP
 from fastmcp.server.dependencies import get_http_headers
 
 from mcp_hub.config import settings
+from mcp_hub.credentials import get_user_credentials
 
 mcp = FastMCP("gotify")
 
@@ -26,13 +27,16 @@ def _app_token() -> str:
     return p.read_text().strip() if p.exists() else ""
 
 
-def _client_token() -> str:
+async def _client_token() -> str:
     try:
         tok = (get_http_headers(include_all=True).get("x-gotify-client-token") or "").strip()
         if tok:
             return tok
     except Exception:
         pass
+    creds = await get_user_credentials()
+    if creds.get("gotify_client_token"):
+        return creds["gotify_client_token"]
     return settings.gotify_client_token
 
 
@@ -55,7 +59,7 @@ async def gotify_send_alert(title: str, message: str, priority: int = 5) -> dict
 @mcp.tool()
 async def gotify_recent_messages(limit: int = 10) -> dict:
     """List recent Gotify messages (read-only)."""
-    client_token = _client_token()
+    client_token = await _client_token()
     if not client_token:
         return {"error": "GOTIFY_CLIENT_TOKEN is not configured."}
     async with httpx.AsyncClient(timeout=10.0) as client:
@@ -71,7 +75,7 @@ async def gotify_recent_messages(limit: int = 10) -> dict:
 @mcp.tool()
 async def gotify_list_apps() -> list | dict:
     """List configured Gotify notification applications (read-only)."""
-    client_token = _client_token()
+    client_token = await _client_token()
     if not client_token:
         return {"error": "GOTIFY_CLIENT_TOKEN is not configured."}
     async with httpx.AsyncClient(timeout=10.0) as client:
