@@ -36,6 +36,7 @@ import {
     AccountBalance as BankIcon
 } from '@mui/icons-material';
 import PageHeader from './PageHeader';
+import ConnectedIntegrations from './ConnectedIntegrations';
 import { useAuth } from '../contexts/useAuth';
 import { useNotification } from '../contexts/useNotification';
 import { tryApiCall } from '../utils/api';
@@ -460,6 +461,7 @@ const Profile = () => {
                         </Box>
                     </CardContent>
                 </Card>
+                <ConnectedIntegrations />
             </Paper>
 
             {/* Modals */}

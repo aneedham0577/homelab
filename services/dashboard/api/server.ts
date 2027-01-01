@@ -15,6 +15,7 @@ import deviceRoutes from './routes/deviceRoutes';
 import systemRoutes from './routes/systemRoutes';
 import wordGamesRoutes from './routes/wordGamesRoutes';
 import plaidRoutes from './routes/plaidRoutes';
+import integrationsRoutes from './routes/integrationsRoutes';
 import { errorHandler, notFound } from './middleware/errorMiddleware';
 
 // Import services for initialization
@@ -126,6 +127,7 @@ app.use('/api', deviceRoutes);
 app.use('/api', systemRoutes);
 app.use('/api', wordGamesRoutes);
 app.use('/api', plaidRoutes);
+app.use('/api', integrationsRoutes);
 app.use('/logos', express.static('/app/logos'));
 app.use('/puzzle-resources', express.static('/app/puzzle-plus-plus/resources'));
 app.get('/favicon.ico', (_req: Request, res: Response) => res.redirect(301, '/logos/homelab.svg'));

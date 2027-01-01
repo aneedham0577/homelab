@@ -34,34 +34,16 @@ mcpSettings:
 
 actions:
   allowedAddresses:
-    - "dashboard.home.aneedham.com:443"
     - "auth.home.aneedham.com:443"
+    - "dashboard.home.aneedham.com:443"
 
 mcpServers:
-  pihole:
+  homelab:
+    title: "Homelab"
     type: streamable-http
-    url: http://mcp-hub:8080/mcp/pihole/
-    iconPath: /images/homelab/pihole.png
+    url: http://mcp-hub:8080/mcp/
+    iconPath: /images/homelab/homelab.png
     timeout: 60000
-    customUserVars:
-      PIHOLE_ADMIN_PASSWORD:
-        title: "Pi-hole Admin Password"
-        description: "Same password used to sign in to the Pi-hole web UI."
-    headers:
-      X-Pihole-Admin-Password: "{{PIHOLE_ADMIN_PASSWORD}}"
-    serverInstructions: "Read-only Pi-hole DNS summary statistics."
-
-  gotify:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/gotify/
-    iconPath: /images/homelab/gotify.png
-    timeout: 60000
-    customUserVars:
-      GOTIFY_CLIENT_TOKEN:
-        title: "Gotify Client Token"
-        description: "From Gotify → Clients → Create Client."
-    headers:
-      X-Gotify-Client-Token: "{{GOTIFY_CLIENT_TOKEN}}"
     requiresOAuth: true
     oauth:
       client_id: "librechat"
@@ -69,7 +51,7 @@ mcpServers:
       authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
       token_url: "https://auth.home.aneedham.com/application/o/token/"
       scope: "openid profile email"
-    serverInstructions: "Send Gotify alerts and read recent notifications."
+    serverInstructions: "Unified homelab MCP server (Pi-hole, Gotify, Immich, Nextcloud, Canvas, Dockhand, Finance, Python Sandbox)."
 
   github:
     type: streamable-http
@@ -84,102 +66,6 @@ mcpServers:
       scope: "read:user repo"
     serverInstructions: "Official GitHub MCP server (read-only recommended via GitHub App permissions)."
 
-  immich:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/immich/
-    iconPath: /images/homelab/immich.png
-    timeout: 60000
-    customUserVars:
-      IMMICH_API_KEY:
-        title: "Immich API Key"
-        description: "Generate in Immich → Account Settings → API Keys."
-    headers:
-      X-Immich-Api-Key: "{{IMMICH_API_KEY}}"
-    serverInstructions: "Read-only Immich photo/video library statistics and semantic search."
-
-  sandbox:
-    title: "Python Sandbox"
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/sandbox/
-    iconPath: /images/homelab/python.png
-    timeout: 60000
-    serverInstructions: "Run short isolated Python snippets locally with a 1-30s timeout and clean environment."
-
-  dashboard:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/dashboard/
-    iconPath: /images/homelab/homelab.png
-    timeout: 60000
-    requiresOAuth: true
-    oauth:
-      client_id: "librechat"
-      client_secret: "${OPENID_CLIENT_SECRET}"
-      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
-      token_url: "https://auth.home.aneedham.com/application/o/token/"
-      scope: "openid profile email"
-    serverInstructions: "Dashboard API tools auto-generated from /api/docs.json (RBAC enforced via Authentik Bearer token)."
-
-  dockhand:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/dockhand/
-    iconPath: /images/homelab/dockhand.png
-    timeout: 60000
-    customUserVars:
-      DOCKHAND_API_TOKEN:
-        title: "Dockhand API Token"
-        description: "Create at Dockhand → /profile."
-    headers:
-      X-Dockhand-Api-Token: "{{DOCKHAND_API_TOKEN}}"
-    serverInstructions: "Read-only Dockhand container and compose stack status."
-
-  canvas:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/canvas/
-    iconPath: /images/homelab/canvas.png
-    timeout: 60000
-    customUserVars:
-      CANVAS_BASE_URL:
-        title: "Canvas Base URL"
-        description: "Your school's Canvas URL (e.g. https://school.instructure.com)."
-      CANVAS_SESSION_COOKIE:
-        title: "Canvas Session Cookie"
-        description: "Value of your canvas_session cookie from browser DevTools."
-    headers:
-      X-Canvas-Base-Url: "{{CANVAS_BASE_URL}}"
-      X-Canvas-Session: "{{CANVAS_SESSION_COOKIE}}"
-    serverInstructions: "Read-only Canvas LMS courses, assignments, files, and PDF text extraction for study guides."
-
-  nextcloud:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/nextcloud/
-    iconPath: /images/homelab/nextcloud.png
-    timeout: 60000
-    customUserVars:
-      NEXTCLOUD_USERNAME:
-        title: "Nextcloud Username"
-        description: "Your Nextcloud username."
-      NEXTCLOUD_APP_PASSWORD:
-        title: "Nextcloud App Password"
-        description: "Generate in Nextcloud → Settings → Security → App passwords."
-    headers:
-      X-Nextcloud-Username: "{{NEXTCLOUD_USERNAME}}"
-      X-Nextcloud-App-Password: "{{NEXTCLOUD_APP_PASSWORD}}"
-    serverInstructions: "Read-only Nextcloud WebDAV files (including Obsidian vault Markdown notes)."
-
-  finance:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/finance/
-    iconPath: /images/homelab/plaid.png
-    timeout: 60000
-    requiresOAuth: true
-    oauth:
-      client_id: "librechat"
-      client_secret: "${OPENID_CLIENT_SECRET}"
-      authorization_url: "https://auth.home.aneedham.com/application/o/authorize/"
-      token_url: "https://auth.home.aneedham.com/application/o/token/"
-      scope: "openid profile email"
-    serverInstructions: "Read-only Plaid balances, investment holdings, transactions, and spending summaries for the signed-in user."
-
   gmail:
     type: streamable-http
     url: https://gmailmcp.googleapis.com/mcp/v1
@@ -190,22 +76,8 @@ mcpServers:
       client_secret: "${GOOGLE_OAUTH_CLIENT_SECRET}"
       authorization_url: "https://accounts.google.com/o/oauth2/v2/auth"
       token_url: "https://oauth2.googleapis.com/token"
-      scope: "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose"
-    serverInstructions: "Official Gmail MCP server (read-only + drafts)."
-
-  spotify:
-    type: streamable-http
-    url: http://mcp-hub:8080/mcp/spotify/
-    iconPath: /images/homelab/spotify.png
-    timeout: 60000
-    requiresOAuth: true
-    oauth:
-      client_id: "${SPOTIFY_OAUTH_CLIENT_ID}"
-      client_secret: "${SPOTIFY_OAUTH_CLIENT_SECRET}"
-      authorization_url: "https://accounts.spotify.com/authorize"
-      token_url: "https://accounts.spotify.com/api/token"
-      scope: "user-read-playback-state user-modify-playback-state user-read-currently-playing playlist-read-private playlist-modify-private"
-    serverInstructions: "Spotify currently playing track and playlists (per-user OAuth)."
+      scope: "https://www.googleapis.com/auth/gmail.readonly"
+    serverInstructions: "Official Google Gmail MCP server (search_threads, get_message, list_drafts)."
 
   google-maps:
     type: streamable-http

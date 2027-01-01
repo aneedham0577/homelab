@@ -11,7 +11,7 @@ This document tracks planned feature additions, proposed service expansions, kno
 * **Paperless-ngx**: Document management system for archiving, OCR indexing, and organizing personal documents (`paperless.home.aneedham.com`).
 * **Gitea / Forgejo**: Lightweight self-hosted Git service (`git.home.aneedham.com`).
 * **Headplane**: Web-based administration dashboard for the Headscale VPN controller (`headplane.home.aneedham.com`).
-* **MCP (Model Context Protocol) Servers**: Integration of proper Model Context Protocol (MCP) servers into the Dashboard AI Chat component for enhanced AI assistant tooling.
+* ~~**MCP (Model Context Protocol) Servers**~~: **Done** — Deployed **LibreChat** (`ai.home.aneedham.com`) with the unified FastMCP hub (`services/mcp-hub`) and official remote MCP servers (GitHub, Gmail, Google Maps).
 
 ---
 

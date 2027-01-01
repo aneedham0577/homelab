@@ -24,6 +24,13 @@ services:
       - pihole_admin_password
     networks:
       - homelab-net
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mcp-hub.rule=Host(`${MCP_SERVICE_NAME:-mcp}.${HOMELAB_HOSTNAME}`)"
+      - "traefik.http.routers.mcp-hub.entrypoints=websecure"
+      - "traefik.http.routers.mcp-hub.tls=true"
+      - "traefik.http.routers.mcp-hub.tls.certresolver=${TRAEFIK_CERT_RESOLVER}"
+      - "traefik.http.services.mcp-hub.loadbalancer.server.port=8080"
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')\""]
       interval: 30s

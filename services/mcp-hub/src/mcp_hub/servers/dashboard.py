@@ -4,10 +4,11 @@ import httpx
 from fastmcp import FastMCP
 from starlette.responses import JSONResponse
 
+current_auth: ContextVar[str] = ContextVar("dashboard_auth", default="")
 
-def build_dashboard_app():
-    """Auto-generate an MCP server from Dashboard API's OpenAPI spec."""
-    current_auth: ContextVar[str] = ContextVar("dashboard_auth", default="")
+
+def build_dashboard_mcp() -> FastMCP | None:
+    """Auto-generate a FastMCP instance from Dashboard API's OpenAPI spec."""
     spec_url = "http://dashboard:5000/api/docs.json"
     try:
         spec = httpx.get(spec_url, timeout=10.0).json()
@@ -38,32 +39,37 @@ def build_dashboard_app():
             return await super().send(request, *args, **kwargs)
 
     client = _AuthPassthroughClient(base_url="http://dashboard:5000", timeout=15.0)
-    dash_mcp = FastMCP.from_openapi(openapi_spec=spec, client=client, name="dashboard")
-    inner_app = dash_mcp.http_app(path="/")
+    return FastMCP.from_openapi(openapi_spec=spec, client=client, name="dashboard")
 
-    class _RequireBearerMiddleware:
-        def __init__(self, app):
-            self.app = app
-            self.lifespan = app.lifespan
 
-        async def __call__(self, scope, receive, send):
-            if scope["type"] == "http":
-                headers = dict(scope.get("headers") or [])
-                auth = headers.get(b"authorization", b"").decode()
-                if not auth.lower().startswith("bearer "):
-                    resp = JSONResponse(
-                        {"error": "Authentication required"},
-                        status_code=401,
-                        headers={"WWW-Authenticate": "Bearer"},
-                    )
-                    await resp(scope, receive, send)
-                    return
-                tok = current_auth.set(auth)
-                try:
-                    await self.app(scope, receive, send)
-                finally:
-                    current_auth.reset(tok)
+class RequireBearerMiddleware:
+    def __init__(self, app):
+        self.app = app
+        self.lifespan = app.lifespan
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            headers = dict(scope.get("headers") or [])
+            auth = headers.get(b"authorization", b"").decode()
+            if not auth.lower().startswith("bearer "):
+                resp = JSONResponse(
+                    {"error": "Authentication required"},
+                    status_code=401,
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+                await resp(scope, receive, send)
                 return
-            await self.app(scope, receive, send)
+            tok = current_auth.set(auth)
+            try:
+                await self.app(scope, receive, send)
+            finally:
+                current_auth.reset(tok)
+            return
+        await self.app(scope, receive, send)
 
-    return _RequireBearerMiddleware(inner_app)
+
+def build_dashboard_app():
+    dash_mcp = build_dashboard_mcp()
+    if dash_mcp is None:
+        return None
+    return RequireBearerMiddleware(dash_mcp.http_app(path="/"))
