@@ -6,7 +6,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastmcp import FastMCP
 from starlette.applications import Starlette
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 
 from mcp_hub.auth import RequireAuthentikGroupMiddleware
@@ -25,6 +25,17 @@ from mcp_hub.servers.dashboard import RequireBearerMiddleware, build_dashboard_m
 
 async def health(_request):
     return JSONResponse({"status": "ok"})
+
+
+async def thumb(request):
+    asset_id = request.path_params["asset_id"]
+    exp = request.query_params.get("exp", "")
+    sig = request.query_params.get("sig", "")
+    hit = await immich.stream_thumb(asset_id, exp, sig)
+    if not hit:
+        return Response(status_code=404)
+    data, ctype = hit
+    return Response(content=data, media_type=ctype, headers={"Cache-Control": "private, max-age=600"})
 
 
 # Unified FastMCP server exposing all homelab tools under one /mcp/ endpoint.
@@ -65,6 +76,7 @@ async def combined_lifespan(parent_app):
 app = Starlette(
     routes=[
         Route("/health", health),
+        Route("/thumb/{asset_id}", thumb),
         *[Mount(f"/mcp/{name}", app=sub_app) for name, sub_app in SERVICES.items()],
         Mount("/mcp", app=unified_app),
     ],
